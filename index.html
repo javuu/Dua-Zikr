@@ -4,7 +4,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Dua & Zikr">
-<link rel="apple-touch-icon" href="./icons/icon.svg"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="apple-touch-icon" href="./icons/icon.svg"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="modern-ui">
+body{background:radial-gradient(ellipse at 50% -12%,#e2f1e7 0,transparent 48%),var(--bg)}
+.wrap{max-width:900px;padding-bottom:70px}header{padding:28px 0 14px}header h1{font-size:clamp(2.1rem,7vw,3.2rem);letter-spacing:-.04em;color:#075b41}
+#now{border:1px solid #d7e8dc;border-radius:18px;background:linear-gradient(110deg,#e7f3e9,#f8f3e4);padding:15px 18px}
+#dashboard{margin:14px 0 18px}.welcome-card{border-radius:24px;padding:24px;color:#f8f4e6;background:radial-gradient(circle at 88% 10%,#d4b66a44,transparent 28%),linear-gradient(130deg,#073e2d,#087452 65%,#0b553f);box-shadow:0 14px 34px #063c2d22}
+.welcome-card .eyebrow{font-size:.68rem;letter-spacing:.16em;font-weight:800;color:#e5cb88}.welcome-card h2{font-size:clamp(1.65rem,5vw,2.35rem);max-width:520px;margin:8px 0;color:#fff}.welcome-card p{color:#e0eee6;margin:0 0 16px}
+.quick-actions{display:flex;gap:8px;flex-wrap:wrap}.quick-actions button{border-radius:999px;padding:10px 16px;font-weight:700}.primary-action{background:#f1d58d;border:0;color:#163d2d}.quiet-action{background:#ffffff16;border:1px solid #ffffff55;color:white}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.stat-card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;min-width:0}.stat-card span,.stat-card small{display:block;color:var(--muted);font-size:.78rem}.stat-card strong{display:block;color:var(--accent);font-size:1.65rem}
+nav{border:1px solid var(--line);border-radius:16px;padding:6px;background:var(--panel);box-shadow:0 8px 22px #193b2b0b;grid-template-columns:repeat(5,minmax(0,1fr));top:8px}
+nav button{border:0;border-radius:11px;font-size:.84rem;padding:9px 3px;color:var(--muted)}nav button[aria-selected=true]{background:#0a684b;color:white}
+input[type=search]{border-radius:14px;padding:13px 15px}article{border-radius:19px;padding:18px;box-shadow:0 5px 18px #193b2b07}.ar{font-size:2rem;line-height:2.15;color:#174b37}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{border-radius:999px;padding:7px 14px}
+@media(max-width:560px){.wrap{padding-left:14px;padding-right:14px}.welcome-card{padding:20px}.stat-grid{gap:7px}.stat-card{padding:11px 9px}.stat-card span,.stat-card small{font-size:.69rem}.stat-card strong{font-size:1.4rem}nav{gap:2px}nav button{font-size:.74rem}.ar{font-size:1.8rem}}
+</style></head><body>
 <title>Dua & Zikr</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Figtree:wght@400;500;600;700&family=Marcellus&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Telugu:wght@400;500&display=swap">
@@ -81,7 +93,7 @@ footer a{color:var(--accent)}
   <h1>Dua &amp; Zikr</h1>
   <p>Duas of the prophets and daily life, with meanings in తెలుగు, हिन्दी and English</p>
 </header>
-<div id="now"></div>
+<div id="now"></div><section id="dashboard"></section>
 <div class="controls">
   <div class="row" id="langs"><span>Meaning</span></div>
   <div class="row" id="scripts"><span>Letters</span></div>
@@ -118,7 +130,7 @@ const LABEL = {
   hi: { m: ['अर्थ', 'Matlab'], w: ['कब माँगें', 'Kab maangein'], y: ['अहमियत', 'Ahmiyat'] },
   en: { m: ['Meaning'], w: ['When to ask'], y: ['Why it matters'] },
 };
-const TABS = { prophets: 'Prophets', daily: 'Daily', zikr: 'Zikr', times: 'Times' };
+const TABS = { prophets: 'Prophets', daily: 'Daily', zikr: 'Zikr', times: 'Times', saved: 'Saved' };
 const byId = Object.fromEntries(D.items.map((i) => [i.id, i]));
 const pname = Object.fromEntries(D.prophets.map((p) => [p.k, p]));
 
@@ -132,6 +144,7 @@ let prayer = 'Fajr';
 
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 let counts = load('dz-counts', { day: today(), c: {} });
+let favorites = load('dz-favorites', []);
 const freshDay = () => { if (counts.day !== today() || !counts.c) counts = { day: today(), c: {} }; };
 
 /* ---------- shared pieces ---------- */
@@ -167,6 +180,7 @@ function copyBtn(it, box) {
   } }, 'Copy');
 }
 
+function toggleFavorite(id) { favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id]; save('dz-favorites', favorites); }
 function card(it) {
   const names = (it.who || []).filter((k) => pname[k]).map((k) => {
     const p = pname[k];
@@ -180,7 +194,7 @@ function card(it) {
   return el('article', {},
     el('div', { class: 'head' }, el('h3', {}, it.title), el('span', { class: 'ref' }, it.ref)),
     names.length ? el('div', { class: 'who' }, names.join('  &  ')) : it.set === 'd' ? el('div', { class: 'who' }, it.group) : null,
-    box, fullVerses(it.v), el('div', { class: 'actions' }, copyBtn(it, box)));
+    box, fullVerses(it.v), el('div', { class: 'actions' }, copyBtn(it, box), el('button', { type: 'button', 'aria-pressed': String(favorites.includes(it.id)), onclick: () => { toggleFavorite(it.id); render(); } }, favorites.includes(it.id) ? '★ Saved' : '☆ Save')));
 }
 
 const chip = (label, on, fn, cls) => el('button', { type: 'button', class: cls, 'aria-pressed': String(on), onclick: fn }, label);
@@ -299,6 +313,7 @@ function viewTimes() {
   ];
 }
 
+function viewSaved() { const saved = D.items.filter(i => favorites.includes(i.id)); return [el('h2', {}, 'Your saved duas'), saved.length ? saved.map(card) : el('p', { class: 'empty' }, 'No saved duas yet. Tap ☆ Save on any dua to add it here.')]; }
 function viewSearch() {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const hit = D.items.filter((i) => {
@@ -343,7 +358,11 @@ function go(t) {
 function render() {
   drawControls();
   $('#tabs').replaceChildren(...Object.entries(TABS).map(([k, v]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(!query && tab === k), onclick: () => go(k) }, v)));
-  const view = query ? viewSearch : { prophets: viewProphets, daily: viewDaily, zikr: viewZikr, times: viewTimes }[tab];
+  const view = query ? viewSearch : { prophets: viewProphets, daily: viewDaily, zikr: viewZikr, times: viewTimes, saved: viewSaved }[tab];
+  const taps = Object.values(counts.c || {}).reduce((a,n) => a + (Number(n) || 0), 0);
+  $('#dashboard').hidden = !!query;
+  $('#dashboard').innerHTML = '<section class="welcome-card"><div class="eyebrow">A MOMENT OF REMEMBRANCE</div><h2>Bring your heart closer to Allah.</h2><p>Read a dua, remember Allah, and build a gentle daily habit.</p><div class="quick-actions"><button class="primary-action" id="quick-daily">Explore daily duas</button><button class="quiet-action" id="quick-zikr">Open zikr counter</button></div></section><div class="stat-grid"><div class="stat-card"><span>Today’s zikr taps</span><strong>'+taps+'</strong><small>Saved on this device</small></div><div class="stat-card"><span>Saved duas</span><strong>'+favorites.length+'</strong><small>Your collection</small></div><div class="stat-card"><span>Duas library</span><strong>'+D.items.length+'</strong><small>Explore and learn</small></div></div>';
+  $('#quick-daily').onclick = () => go('daily'); $('#quick-zikr').onclick = () => go('zikr');
   $('#main').replaceChildren(...view().flat(Infinity).filter(Boolean));
 }
 
