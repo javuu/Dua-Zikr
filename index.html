@@ -131,7 +131,6 @@ footer a{color:var(--accent)}
     <div class="setting-row"><label>Arabic text size</label><button type="button" id="arabic-smaller" aria-label="Decrease Arabic text size">A−</button><button type="button" id="arabic-larger" aria-label="Increase Arabic text size">A+</button><span id="arabic-size-label" class="notes"></span></div>
     <div class="setting-row"><label for="reminder-time">Daily reminder</label><input type="time" id="reminder-time" value="20:00"><button type="button" id="reminder-enable">Enable reminder</button><button type="button" id="reminder-disable">Turn off</button></div>
     <p id="reminder-status" class="audio-note">Reminders can appear while this app is open. Browser permission is required.</p>
-    <p class="audio-note">Audio uses your device's Arabic text-to-speech voice. It is not a recorded Qur’an recitation or a substitute for learning pronunciation from a qualified teacher.</p>
   </section>
   <p><b>Please check before relying on it.</b> The short meanings, timing notes and Roman spellings were prepared with AI help. Ask a knowledgeable aalim to review them, and learn Arabic pronunciation from a teacher or recitation, since Roman letters cannot show every sound.</p>
   <p>Quran Arabic: <a href="https://tanzil.net">Tanzil Project</a> (CC BY 3.0), words unchanged. Full-verse translations from <a href="https://quranenc.com">QuranEnc.com</a>: Telugu by Abdurrahim ibn Muhammad (v1.0.7), Hindi by Azizul Haq al-Omari (v1.1.5), English by Noor International Center (v1.1.2).</p>
@@ -202,17 +201,6 @@ function applyArabicSize() {
   document.documentElement.style.setProperty('--arabic-size', arabicSize + 'rem');
   const label = $('#arabic-size-label');
   if (label) label.textContent = arabicSize.toFixed(2) + ' rem';
-}
-function speakArabic(text) {
-  if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-    alert('Arabic text-to-speech is not available on this device/browser.');
-    return;
-  }
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'ar-SA';
-  utterance.rate = 0.78;
-  window.speechSynthesis.speak(utterance);
 }
 
 let reminderTimer = null;
@@ -287,7 +275,7 @@ function card(it) {
   return el('article', {},
     el('div', { class: 'head' }, el('h3', {}, it.title), el('span', { class: 'ref' }, it.ref)),
     names.length ? el('div', { class: 'who' }, names.join('  &  ')) : it.set === 'd' ? el('div', { class: 'who' }, it.group) : null,
-    box, fullVerses(it.v), el('div', { class: 'actions' }, copyBtn(it, box), el('button', { type: 'button', onclick: () => speakArabic(it.ar) }, 'Listen (device voice)'), el('button', { type: 'button', 'aria-pressed': String(favorites.includes(it.id)), onclick: () => { toggleFavorite(it.id); render(); } }, favorites.includes(it.id) ? '★ Saved' : '☆ Save')));
+    box, fullVerses(it.v), el('div', { class: 'actions' }, copyBtn(it, box), el('button', { type: 'button', 'aria-pressed': String(favorites.includes(it.id)), onclick: () => { toggleFavorite(it.id); render(); } }, favorites.includes(it.id) ? '★ Saved' : '☆ Save')));
 }
 
 const chip = (label, on, fn, cls) => el('button', { type: 'button', class: cls, 'aria-pressed': String(on), onclick: fn }, label);
