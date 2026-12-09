@@ -15,7 +15,7 @@ body{background:radial-gradient(ellipse at 50% -12%,#e2f1e7 0,transparent 48%),v
 nav{border:1px solid var(--line);border-radius:16px;padding:6px;background:var(--panel);box-shadow:0 8px 22px #193b2b0b;grid-template-columns:repeat(5,minmax(0,1fr));top:8px}
 nav button{border:0;border-radius:11px;font-size:.84rem;padding:9px 3px;color:var(--muted)}nav button[aria-selected=true]{background:#0a684b;color:white}
 input[type=search]{border-radius:14px;padding:13px 15px}article{border-radius:19px;padding:18px;box-shadow:0 5px 18px #193b2b07}.ar{font-size:2rem;line-height:2.15;color:#174b37}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{border-radius:999px;padding:7px 14px}
-@media(max-width:560px){.wrap{padding-left:14px;padding-right:14px}.welcome-card{padding:20px}.stat-grid{gap:7px}.stat-card{padding:11px 9px}.stat-card span,.stat-card small{font-size:.69rem}.stat-card strong{font-size:1.4rem}nav{gap:2px}nav button{font-size:.74rem}.ar{font-size:1.8rem}}
+@media(max-width:560px){.wrap{padding-left:14px;padding-right:14px}.welcome-card{padding:20px}.stat-grid{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card{padding:11px 9px}.stat-card span,.stat-card small{font-size:.69rem}.stat-card strong{font-size:1.4rem}nav{gap:2px}nav button{font-size:.74rem}.ar{font-size:var(--arabic-size,1.75rem)}}
 </style></head><body>
 <title>Dua & Zikr</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -63,7 +63,7 @@ article{background:var(--panel);border:1px solid var(--line);border-radius:14px;
 .head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .ref{font-size:.8rem;color:var(--gold);font-weight:600}
 .who{font-size:.85rem;color:var(--muted)}
-.ar{font-family:var(--arabic);font-size:1.75rem;line-height:2.3;direction:rtl;text-align:right;margin:10px 0 6px;overflow-wrap:break-word}
+.ar{font-family:var(--arabic);font-size:var(--arabic-size,1.75rem);line-height:2.3;direction:rtl;text-align:right;margin:10px 0 6px;overflow-wrap:break-word}
 .ro{font-style:italic;color:var(--accent);margin:0 0 8px}
 .lang{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .field{margin:0 0 8px}
@@ -93,6 +93,13 @@ footer a{color:var(--accent)}
 .donation-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 16px;border-radius:999px;text-decoration:none;font-weight:700}
 .donation-primary{background:var(--accent);color:var(--on-accent)!important}
 .donation-secondary{border:1px solid var(--line);background:var(--panel)}
+.app-settings{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.app-settings h2{margin:0 0 8px;font-size:1.15rem;color:var(--accent)}
+.setting-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.setting-row label{color:var(--muted);font-size:.9rem}
+.setting-row input[type=time]{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+.setting-row button{min-height:36px}
+.audio-note{font-size:.78rem;color:var(--muted)}
 </style>
 
 <div class="wrap">
@@ -118,6 +125,13 @@ footer a{color:var(--accent)}
       <a class="donation-secondary" href="https://wahyainfoundation.com/" target="_blank" rel="noopener noreferrer">Visit Wahyain Foundation ↗</a>
     </div>
     <p class="notes">External donation link. Payments are handled by Wahyain Foundation’s payment provider, not by this Dua &amp; Zikr app.</p>
+  </section>
+  <section class="app-settings" aria-labelledby="reading-settings-title">
+    <h2 id="reading-settings-title">Reading &amp; reminder settings</h2>
+    <div class="setting-row"><label>Arabic text size</label><button type="button" id="arabic-smaller" aria-label="Decrease Arabic text size">A−</button><button type="button" id="arabic-larger" aria-label="Increase Arabic text size">A+</button><span id="arabic-size-label" class="notes"></span></div>
+    <div class="setting-row"><label for="reminder-time">Daily reminder</label><input type="time" id="reminder-time" value="20:00"><button type="button" id="reminder-enable">Enable reminder</button><button type="button" id="reminder-disable">Turn off</button></div>
+    <p id="reminder-status" class="audio-note">Reminders can appear while this app is open. Browser permission is required.</p>
+    <p class="audio-note">Audio uses your device's Arabic text-to-speech voice. It is not a recorded Qur’an recitation or a substitute for learning pronunciation from a qualified teacher.</p>
   </section>
   <p><b>Please check before relying on it.</b> The short meanings, timing notes and Roman spellings were prepared with AI help. Ask a knowledgeable aalim to review them, and learn Arabic pronunciation from a teacher or recitation, since Roman letters cannot show every sound.</p>
   <p>Quran Arabic: <a href="https://tanzil.net">Tanzil Project</a> (CC BY 3.0), words unchanged. Full-verse translations from <a href="https://quranenc.com">QuranEnc.com</a>: Telugu by Abdurrahim ibn Muhammad (v1.0.7), Hindi by Azizul Haq al-Omari (v1.1.5), English by Noor International Center (v1.1.2).</p>
@@ -163,6 +177,64 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.ge
 let counts = load('dz-counts', { day: today(), c: {} });
 let favorites = load('dz-favorites', []);
 const freshDay = () => { if (counts.day !== today() || !counts.c) counts = { day: today(), c: {} }; };
+
+function localDayNumber(value) {
+  const [y, m, d] = value.split('-').map(Number);
+  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+}
+function recordReadingVisit() {
+  const day = today();
+  const state = load('dz-streak', { last: '', current: 0, best: 0 });
+  if (state.last !== day) {
+    const gap = state.last ? localDayNumber(day) - localDayNumber(state.last) : 0;
+    state.current = gap === 1 ? state.current + 1 : 1;
+    state.best = Math.max(state.best || 0, state.current);
+    state.last = day;
+    save('dz-streak', state);
+  }
+  return state;
+}
+const streak = recordReadingVisit();
+
+let arabicSize = Number(load('dz-arabic-size', 1.75)) || 1.75;
+function applyArabicSize() {
+  arabicSize = Math.min(3, Math.max(1.25, arabicSize));
+  document.documentElement.style.setProperty('--arabic-size', arabicSize + 'rem');
+  const label = $('#arabic-size-label');
+  if (label) label.textContent = arabicSize.toFixed(2) + ' rem';
+}
+function speakArabic(text) {
+  if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+    alert('Arabic text-to-speech is not available on this device/browser.');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'ar-SA';
+  utterance.rate = 0.78;
+  window.speechSynthesis.speak(utterance);
+}
+
+let reminderTimer = null;
+function armReminder() {
+  if (reminderTimer) clearInterval(reminderTimer);
+  const setting = load('dz-reminder', null);
+  const status = $('#reminder-status');
+  if (!setting || !setting.enabled) {
+    if (status) status.textContent = 'Daily reminder is off.';
+    return;
+  }
+  if (status) status.textContent = 'Reminder set for ' + setting.time + '. It can notify you while this app is open.';
+  reminderTimer = setInterval(() => {
+    const now = new Date();
+    const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const day = today();
+    if (hhmm === setting.time && load('dz-reminder-last', '') !== day && Notification.permission === 'granted') {
+      new Notification('Dua & Zikr', { body: 'Take a moment for your daily duas and remembrance.', icon: './icons/icon.svg' });
+      save('dz-reminder-last', day);
+    }
+  }, 15000);
+}
 
 /* ---------- shared pieces ---------- */
 function field(lang, key, obj) {
@@ -211,7 +283,7 @@ function card(it) {
   return el('article', {},
     el('div', { class: 'head' }, el('h3', {}, it.title), el('span', { class: 'ref' }, it.ref)),
     names.length ? el('div', { class: 'who' }, names.join('  &  ')) : it.set === 'd' ? el('div', { class: 'who' }, it.group) : null,
-    box, fullVerses(it.v), el('div', { class: 'actions' }, copyBtn(it, box), el('button', { type: 'button', 'aria-pressed': String(favorites.includes(it.id)), onclick: () => { toggleFavorite(it.id); render(); } }, favorites.includes(it.id) ? '★ Saved' : '☆ Save')));
+    box, fullVerses(it.v), el('div', { class: 'actions' }, copyBtn(it, box), el('button', { type: 'button', onclick: () => speakArabic(it.ar) }, 'Listen (device voice)'), el('button', { type: 'button', 'aria-pressed': String(favorites.includes(it.id)), onclick: () => { toggleFavorite(it.id); render(); } }, favorites.includes(it.id) ? '★ Saved' : '☆ Save')));
 }
 
 const chip = (label, on, fn, cls) => el('button', { type: 'button', class: cls, 'aria-pressed': String(on), onclick: fn }, label);
@@ -378,7 +450,7 @@ function render() {
   const view = query ? viewSearch : { prophets: viewProphets, daily: viewDaily, zikr: viewZikr, times: viewTimes, saved: viewSaved }[tab];
   const taps = Object.values(counts.c || {}).reduce((a,n) => a + (Number(n) || 0), 0);
   $('#dashboard').hidden = !!query;
-  $('#dashboard').innerHTML = '<section class="welcome-card"><div class="eyebrow">A MOMENT OF REMEMBRANCE</div><h2>Bring your heart closer to Allah.</h2><p>Read a dua, remember Allah, and build a gentle daily habit.</p><div class="quick-actions"><button class="primary-action" id="quick-daily">Explore daily duas</button><button class="quiet-action" id="quick-zikr">Open zikr counter</button></div></section><div class="stat-grid"><div class="stat-card"><span>Today’s zikr taps</span><strong>'+taps+'</strong><small>Saved on this device</small></div><div class="stat-card"><span>Saved duas</span><strong>'+favorites.length+'</strong><small>Your collection</small></div><div class="stat-card"><span>Duas library</span><strong>'+D.items.length+'</strong><small>Explore and learn</small></div></div>';
+  $('#dashboard').innerHTML = '<section class="welcome-card"><div class="eyebrow">A MOMENT OF REMEMBRANCE</div><h2>Bring your heart closer to Allah.</h2><p>Read a dua, remember Allah, and build a gentle daily habit.</p><div class="quick-actions"><button class="primary-action" id="quick-daily">Explore daily duas</button><button class="quiet-action" id="quick-zikr">Open zikr counter</button></div></section><div class="stat-grid"><div class="stat-card"><span>Today’s zikr taps</span><strong>'+taps+'</strong><small>Saved on this device</small></div><div class="stat-card"><span>Saved duas</span><strong>'+favorites.length+'</strong><small>Your collection</small></div><div class="stat-card"><span>Duas library</span><strong>'+D.items.length+'</strong><small>Explore and learn</small></div><div class="stat-card"><span>Reading streak</span><strong>'+streak.current+'</strong><small>Best: '+streak.best+' days</small></div></div>';
   $('#quick-daily').onclick = () => go('daily'); $('#quick-zikr').onclick = () => go('zikr');
   $('#main').replaceChildren(...view().flat(Infinity).filter(Boolean));
 }
@@ -386,6 +458,19 @@ function render() {
 $('#q').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
 addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS[t] && t !== tab) { tab = t; render(); } });
 drawNow();
+applyArabicSize();
+$('#arabic-smaller').addEventListener('click', () => { arabicSize -= 0.15; applyArabicSize(); save('dz-arabic-size', arabicSize); });
+$('#arabic-larger').addEventListener('click', () => { arabicSize += 0.15; applyArabicSize(); save('dz-arabic-size', arabicSize); });
+$('#reminder-time').value = (load('dz-reminder', {}) || {}).time || '20:00';
+$('#reminder-enable').addEventListener('click', async () => {
+  if (!('Notification' in window)) { $('#reminder-status').textContent = 'Notifications are not supported in this browser.'; return; }
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') { $('#reminder-status').textContent = 'Notification permission was not granted. You can enable it in browser settings.'; return; }
+  save('dz-reminder', { enabled: true, time: $('#reminder-time').value || '20:00' });
+  armReminder();
+});
+$('#reminder-disable').addEventListener('click', () => { save('dz-reminder', { enabled: false }); armReminder(); });
+armReminder();
 render();
 </script>
 
