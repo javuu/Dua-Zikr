@@ -220,6 +220,10 @@ function armReminder() {
   if (reminderTimer) clearInterval(reminderTimer);
   const setting = load('dz-reminder', null);
   const status = $('#reminder-status');
+  if (!('Notification' in window)) {
+    if (status) status.textContent = 'Notifications are not supported in this browser.';
+    return;
+  }
   if (!setting || !setting.enabled) {
     if (status) status.textContent = 'Daily reminder is off.';
     return;
