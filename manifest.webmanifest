@@ -2,19 +2,14 @@
   "id": "/",
   "name": "Dua & Zikr",
   "short_name": "Dua & Zikr",
-  "description": "Duas of the prophets and daily life, with meanings in Telugu, Hindi and English.",
+  "description": "Duas and daily remembrance.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f1f5f0",
-  "theme_color": "#0d6a4f",
-  "categories": [
-    "education",
-    "lifestyle",
-    "books"
-  ],
+  "background_color": "#073c2e",
+  "theme_color": "#08704f",
   "icons": [
     {
       "src": "./icons/icon.svg",
