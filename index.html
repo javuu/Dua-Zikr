@@ -421,10 +421,12 @@ function prayerTimeValue(t) { return (t || '').replace(/\s*\([^)]*\)/g,'').trim(
 function renderNamazTable() {
   const state = namazProgress();
   const completed = NAMAZ_ROWS.filter(n => state.done[n.name]).length;
-  const rows = NAMAZ_ROWS.map(item => {\n    const n = item.name;
+  const rows = NAMAZ_ROWS.map(item => {
+    const n = item.name;
     const tr = el('tr', {class: state.done[n] ? 'namaz-row-done' : ''},
       el('td', {}, PRAYER_LABELS[n]),
-      el('td', {}, item.rakats),\n      el('td', {}, item.time || (namazTimes ? prayerTimeValue(namazTimes[n]) : '—')),
+      el('td', {}, item.rakats),
+      el('td', {}, item.time || (namazTimes ? prayerTimeValue(namazTimes[n]) : '—')),
       el('td', {}, el('input', {type:'checkbox',class:'namaz-check','aria-label':'Mark '+n+' as prayed',checked:!!state.done[n],onchange:(e)=>setNamazDone(n,e.target.checked)})));
     return tr;
   });
@@ -444,7 +446,8 @@ function renderNamazTable() {
         el('option',{value:'2'},'ISNA'),
         el('option',{value:'4'},'Umm al-Qura'))),
       el('button',{type:'button',onclick:()=>{const s=namazProgress();s.done={};save('dz-namaz-checks',s);drawNamaz();}},'Reset today')),
-    el('p',{class:'namaz-status',role:'status'},status),\n    el('p',{class:'namaz-status'},'Rakat guide: common Hanafi practice. Sunnah ghair muakkadah and Nafl are voluntary; Witr is 3 wajib rakats in the Hanafi school. Other schools may differ.'),
+    el('p',{class:'namaz-status',role:'status'},status),
+    el('p',{class:'namaz-status'},'Rakat guide: common Hanafi practice. Sunnah ghair muakkadah and Nafl are voluntary; Witr is 3 wajib rakats in the Hanafi school. Other schools may differ.'),
     el('p',{class:'namaz-status'},'The tracker is saved on this device. Prayer times are estimates; follow your mosque’s timetable where it differs.'));
 }
 function drawNamaz() {
