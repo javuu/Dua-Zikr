@@ -399,9 +399,10 @@ const NAMAZ_ROWS = [
   {name:'Asr',rakats:'4 Sunnah ghair muakkadah + 4 Fard'},
   {name:'Maghrib',rakats:'3 Fard + 2 Sunnah muakkadah + 2 Nafl'},
   {name:'Isha',rakats:'4 Sunnah ghair muakkadah + 4 Fard + 2 Sunnah muakkadah + 2 Nafl'},
-  {name:'Witr',rakats:'3 Wajib (Hanafi)',time:'After Isha'}
+  {name:'Witr',rakats:'3 Wajib',time:'After Isha'},
+  {name:'Jummah',rakats:'4 Sunnah before + 2 Fard with Imam + 4 Sunnah after + 2 Sunnah + 2 Nafl',time:'Friday'}
 ];
-const PRAYER_LABELS = {Fajr:'Fajr',Dhuhr:'Dhuhr',Asr:'Asr',Maghrib:'Maghrib',Isha:'Isha',Witr:'Witr'};
+const PRAYER_LABELS = {Fajr:'Fajr',Dhuhr:'Dhuhr',Asr:'Asr',Maghrib:'Maghrib',Isha:'Isha',Witr:'Witr',Jummah:'Jummah'};
 let namazMethod = Number(load('dz-namaz-method', 1));
 let namazCoords = load('dz-namaz-coords', null);
 let namazTimes = null;
@@ -433,7 +434,7 @@ function renderNamazTable() {
   const status = namazLoading ? 'Loading prayer times…' : namazTimes ? 'Prayer times are calculated for your selected location. Verify with your local mosque.' : 'Allow location access to calculate today’s local prayer times.';
   const locationText = namazCoords ? 'Location enabled' : 'Location not set';
   return el('section',{class:'namaz-card'},
-    el('div',{class:'namaz-head'},el('h2',{},'Today’s Namaz'),el('span',{class:'namaz-done'},completed+'/6 prayed')),
+    el('div',{class:'namaz-head'},el('h2',{},'Today’s Namaz'),el('span',{class:'namaz-done'},completed+'/7 prayed')),
     el('p',{class:'namaz-meta'},new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · '+locationText),
     el('div',{class:'table'},el('table',{class:'namaz-table'},
       el('thead',{},el('tr',{},el('th',{},'Prayer'),el('th',{},'Rakat breakdown'),el('th',{},'Local time'),el('th',{},'Prayed'))),
@@ -447,7 +448,7 @@ function renderNamazTable() {
         el('option',{value:'4'},'Umm al-Qura'))),
       el('button',{type:'button',onclick:()=>{const s=namazProgress();s.done={};save('dz-namaz-checks',s);drawNamaz();}},'Reset today')),
     el('p',{class:'namaz-status',role:'status'},status),
-    el('p',{class:'namaz-status'},'Rakat guide: common Hanafi practice. Sunnah ghair muakkadah and Nafl are voluntary; Witr is 3 wajib rakats in the Hanafi school. Other schools may differ.'),
+    el('p',{class:'namaz-status'},'Rakat guide shown follows a commonly used South Asian arrangement. Sunnah and Nafl counts, and Witr rulings, can differ by school and local teaching. Jummah is the Friday congregational prayer and replaces Dhuhr for those who attend it; follow your local imam for the khutbah and prayer arrangement.'),
     el('p',{class:'namaz-status'},'The tracker is saved on this device. Prayer times are estimates; follow your mosque’s timetable where it differs.'));
 }
 function drawNamaz() {
