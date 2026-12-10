@@ -84,7 +84,7 @@ td.n{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .tap.done{background:var(--accent);color:var(--on-accent);border-color:var(--gold)}
 .bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;background:var(--accent)}
-footer{margin-top:32px;border-top:1px solid var(--line);padding-top:14px;font-size:.84rem;color:var(--muted)}
+.namaz-card{margin:14px 0 18px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 18px #193b2b07}.namaz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.namaz-head h2{margin:0;color:var(--accent)}.namaz-meta{font-size:.82rem;color:var(--muted);margin:5px 0 10px}.namaz-table th,.namaz-table td{padding:9px 8px}.namaz-table td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:700}.namaz-check{width:20px;height:20px;accent-color:var(--accent)}.namaz-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.namaz-tools select{padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}.namaz-status{font-size:.8rem;color:var(--muted)}.namaz-done{color:var(--accent);font-weight:700}.namaz-row-done{opacity:.72}.namaz-row-done td:first-child{text-decoration:line-through}footer{margin-top:32px;border-top:1px solid var(--line);padding-top:14px;font-size:.84rem;color:var(--muted)}
 footer a{color:var(--accent)}
 .app-settings{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
 .app-settings h2{margin:0 0 8px;font-size:1.15rem;color:var(--accent)}
@@ -100,7 +100,7 @@ footer a{color:var(--accent)}
   <h1>Dua &amp; Zikr</h1>
   <p>Duas of the prophets and daily life, with meanings in తెలుగు, हिन्दी and English</p>
 </header>
-<div id="now"></div><section id="dashboard"></section>
+<div id="now"></div><section id="namaz-panel" aria-label="Daily Namaz table"></section><section id="dashboard"></section>
 <div class="controls">
   <div class="row" id="langs"><span>Meaning</span></div>
   <div class="row" id="scripts"><span>Letters</span></div>
@@ -389,6 +389,89 @@ function viewSearch() {
     hit.length ? hit.map(card) : el('p', { class: 'empty' }, 'No match. Try one simple word such as sleep, travel, parents or forgive.')];
 }
 
+
+/* ---------- daily namaz times and tracker ---------- */
+const NAMAZ = ['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+const PRAYER_LABELS = {Fajr:'Fajr',Dhuhr:'Dhuhr',Asr:'Asr',Maghrib:'Maghrib',Isha:'Isha'};
+let namazMethod = Number(load('dz-namaz-method', 1));
+let namazCoords = load('dz-namaz-coords', null);
+let namazTimes = null;
+let namazLoading = false;
+const namazDate = () => today();
+function namazProgress() {
+  const state = load('dz-namaz-checks', {day:namazDate(),done:{}});
+  return state.day === namazDate() ? state : {day:namazDate(),done:{}};
+}
+function setNamazDone(name, checked) {
+  const state = namazProgress();
+  state.done[name] = !!checked;
+  save('dz-namaz-checks', state);
+  drawNamaz();
+}
+function prayerTimeValue(t) { return (t || '').replace(/\s*\([^)]*\)/g,'').trim(); }
+function renderNamazTable() {
+  const state = namazProgress();
+  const completed = NAMAZ.filter(n => state.done[n]).length;
+  const rows = NAMAZ.map(n => {
+    const tr = el('tr', {class: state.done[n] ? 'namaz-row-done' : ''},
+      el('td', {}, PRAYER_LABELS[n]),
+      el('td', {}, namazTimes ? prayerTimeValue(namazTimes[n]) : '—'),
+      el('td', {}, el('input', {type:'checkbox',class:'namaz-check','aria-label':'Mark '+n+' as prayed',checked:!!state.done[n],onchange:(e)=>setNamazDone(n,e.target.checked)})));
+    return tr;
+  });
+  const status = namazLoading ? 'Loading prayer times…' : namazTimes ? 'Prayer times are calculated for your selected location. Verify with your local mosque.' : 'Allow location access to calculate today’s local prayer times.';
+  const locationText = namazCoords ? 'Location enabled' : 'Location not set';
+  return el('section',{class:'namaz-card'},
+    el('div',{class:'namaz-head'},el('h2',{},'Today’s Namaz'),el('span',{class:'namaz-done'},completed+'/5 prayed')),
+    el('p',{class:'namaz-meta'},new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · '+locationText),
+    el('div',{class:'table'},el('table',{class:'namaz-table'},
+      el('thead',{},el('tr',{},el('th',{},'Prayer'),el('th',{},'Local time'),el('th',{},'Prayed'))),
+      el('tbody',{},rows))),
+    el('div',{class:'namaz-tools'},
+      el('button',{type:'button',onclick:()=>requestNamazLocation()},namazCoords?'Refresh location & times':'Use my location'),
+      el('label',{},'Calculation method ',el('select',{value:String(namazMethod),onchange:(e)=>{namazMethod=Number(e.target.value);save('dz-namaz-method',namazMethod);fetchNamazTimes();}},
+        el('option',{value:'1'},'Karachi (commonly used in South Asia)'),
+        el('option',{value:'3'},'Muslim World League'),
+        el('option',{value:'2'},'ISNA'),
+        el('option',{value:'4'},'Umm al-Qura'))),
+      el('button',{type:'button',onclick:()=>{const s=namazProgress();s.done={};save('dz-namaz-checks',s);drawNamaz();}},'Reset today')),
+    el('p',{class:'namaz-status',role:'status'},status),
+    el('p',{class:'namaz-status'},'The tracker is saved on this device. Prayer times are estimates; follow your mosque’s timetable where it differs.'));
+}
+function drawNamaz() {
+  const host = document.getElementById('namaz-panel');
+  if (host) host.replaceChildren(renderNamazTable());
+}
+async function fetchNamazTimes() {
+  if (!namazCoords) { namazTimes=null; drawNamaz(); return; }
+  namazLoading=true; drawNamaz();
+  try {
+    const d = new Date();
+    const date = String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();
+    const url = 'https://api.aladhan.com/v1/timings/'+date+'?latitude='+encodeURIComponent(namazCoords.latitude)+'&longitude='+encodeURIComponent(namazCoords.longitude)+'&method='+namazMethod;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Prayer time service unavailable');
+    const json = await response.json();
+    if (json.code !== 200 || !json.data || !json.data.timings) throw new Error('Prayer times unavailable');
+    namazTimes=json.data.timings;
+  } catch (err) {
+    namazTimes=null;
+  } finally {
+    namazLoading=false; drawNamaz();
+  }
+}
+function requestNamazLocation() {
+  if (!navigator.geolocation) { alert('Location is not supported by this browser.'); return; }
+  namazLoading=true; drawNamaz();
+  navigator.geolocation.getCurrentPosition((pos)=>{
+    namazCoords={latitude:pos.coords.latitude,longitude:pos.coords.longitude};
+    save('dz-namaz-coords',namazCoords); fetchNamazTimes();
+  },()=>{
+    namazLoading=false; drawNamaz();
+    alert('Location permission was not granted. Enable location permission for this app in your browser settings.');
+  },{enableHighAccuracy:false,timeout:12000,maximumAge:3600000});
+}
+
 /* ---------- chrome ---------- */
 function drawNow() {
   const friday = new Date().getDay() === 5;
@@ -433,6 +516,8 @@ function render() {
 $('#q').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
 addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS[t] && t !== tab) { tab = t; render(); } });
 drawNow();
+drawNamaz();
+if (namazCoords) fetchNamazTimes();
 applyArabicSize();
 $('#arabic-smaller').addEventListener('click', () => { arabicSize -= 0.15; applyArabicSize(); save('dz-arabic-size', arabicSize); });
 $('#arabic-larger').addEventListener('click', () => { arabicSize += 0.15; applyArabicSize(); save('dz-arabic-size', arabicSize); });
