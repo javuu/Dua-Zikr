@@ -252,7 +252,7 @@ function fullVerses(v) {
 function copyBtn(it, box) {
   return el('button', { type: 'button', onclick: async (e) => {
     const b = e.currentTarget;
-    const text = [it.title, it.ar, it.ro,
+    const text = [it.title, it.ar, it.ro, it.tePron,
       ...prefs.langs.flatMap((l) => l === 'en' ? [it.m.en] : [prefs.script !== 'roman' ? it.m[l] : null, prefs.script !== 'native' ? it.m[l + 'R'] : null]),
       it.ref].filter(Boolean).join('\n\n');
     try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
@@ -353,7 +353,7 @@ function viewZikr() {
         el('button', { type: 'button', onclick: () => set(0) }, 'Reset')),
       el('p', { class: 'ar', lang: 'ar' }, it.ar),
       el('p', { class: 'ro' }, it.ro),
-      el('p', { class: 'te-pron', lang: 'te' }, el('b', {}, 'తెలుగు ఉచ్చారణ: '), romanToTelugu(it.ro)),
+      el('p', { class: 'te-pron', lang: 'te' }, el('b', {}, 'తెలుగు ఉచ్చారణ: '), (it.tePron || romanToTelugu(it.ro))),
       blocks(it, ['m']));
   };
 
