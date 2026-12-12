@@ -64,7 +64,7 @@ article{background:var(--panel);border:1px solid var(--line);border-radius:14px;
 .ref{font-size:.8rem;color:var(--gold);font-weight:600}
 .who{font-size:.85rem;color:var(--muted)}
 .ar{font-family:var(--arabic);font-size:var(--arabic-size,1.75rem);line-height:2.3;direction:rtl;text-align:right;margin:10px 0 6px;overflow-wrap:break-word}
-.ro{font-style:italic;color:var(--accent);margin:0 0 8px}
+.ro{font-style:italic;color:var(--accent);margin:0 0 8px}\n.te-pron{margin:0 0 10px;color:var(--ink);font-size:1rem;line-height:1.9}.te-pron b{font-size:.78rem;color:var(--muted);display:block}
 .lang{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .field{margin:0 0 8px}
 .field b{display:block;font-size:.75rem;font-weight:700;letter-spacing:.04em;color:var(--muted)}
@@ -212,6 +212,23 @@ function armReminder() {
 }
 
 /* ---------- shared pieces ---------- */
+/* Telugu-script pronunciation guide generated from the app's existing Roman transliteration.
+   It is a reading aid, not a replacement for learning correct Arabic makharij/tajweed. */
+function romanToTelugu(input) {
+  const rules = [
+    [/allahu/g,'అల్లాహు'],[/allah/g,'అల్లాహ్'],[/subhanallah/g,'సుబ్‌హానల్లాహ్'],
+    [/\bsh/g,'ష్'],[/kh/g,'ఖ్'],[/gh/g,'ఘ్'],[/th/g,'థ్'],[/dh/g,'ధ్'],[/zh/g,'జ్'],
+    [/aa/g,'ఆ'],[/ee/g,'ఈ'],[/ii/g,'ఈ'],[/oo/g,'ఊ'],[/uu/g,'ఊ'],[/ai/g,'ఐ'],[/au/g,'ఔ'],
+    [/a/g,'అ'],[/i/g,'ఇ'],[/u/g,'ఉ'],[/e/g,'ఎ'],[/o/g,'ఒ'],
+    [/b/g,'బ్'],[/p/g,'ప్'],[/t/g,'త్'],[/j/g,'జ్'],[/ch/g,'చ్'],[/h/g,'హ్'],
+    [/d/g,'ద్'],[/r/g,'ర్'],[/z/g,'జ్'],[/s/g,'స్'],[/f/g,'ఫ్'],[/q/g,'ఖ్'],
+    [/k/g,'క్'],[/l/g,'ల్'],[/m/g,'మ్'],[/n/g,'న్'],[/w/g,'వ్'],[/v/g,'వ్'],
+    [/y/g,'య్'],[/g/g,'గ్'],[/c/g,'క్'],[/x/g,'క్స్']
+  ];
+  let out = String(input || '').toLowerCase();
+  for (const [pattern, replacement] of rules) out = out.replace(pattern, replacement);
+  return out.replace(/\s+/g,' ').trim();
+}
 function field(lang, key, obj) {
   const [nat, rom] = LABEL[lang][key];
   if (lang === 'en') return el('p', { class: 'field' }, el('b', {}, nat), obj.en);
@@ -254,6 +271,7 @@ function card(it) {
   const box = el('div', {},
     el('p', { class: 'ar', lang: 'ar' }, it.ar),
     el('p', { class: 'ro' }, it.ro),
+    el('p', { class: 'te-pron', lang: 'te' }, el('b', {}, 'తెలుగు ఉచ్చారణ: '), romanToTelugu(it.ro)),
     blocks(it, ['m', 'w', 'y']));
   return el('article', {},
     el('div', { class: 'head' }, el('h3', {}, it.title), el('span', { class: 'ref' }, it.ref)),
@@ -335,6 +353,7 @@ function viewZikr() {
         el('button', { type: 'button', onclick: () => set(0) }, 'Reset')),
       el('p', { class: 'ar', lang: 'ar' }, it.ar),
       el('p', { class: 'ro' }, it.ro),
+      el('p', { class: 'te-pron', lang: 'te' }, el('b', {}, 'తెలుగు ఉచ్చారణ: '), romanToTelugu(it.ro)),
       blocks(it, ['m']));
   };
 
