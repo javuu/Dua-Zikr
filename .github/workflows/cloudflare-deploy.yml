@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths:
       - "index.html"
+      - "public/**"
       - "manifest.webmanifest"
       - "sw.js"
       - "icons/**"
@@ -25,12 +26,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Prepare static app files
-        run: |
-          mkdir -p dist/icons
-          cp index.html manifest.webmanifest sw.js dist/
-          cp icons/* dist/icons/
 
       - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3
