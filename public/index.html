@@ -304,7 +304,7 @@ function card(it) {
         return el('p', {class:'native-pron', lang:l, 'data-pron-target':l, 'data-pron-source':it.ro},
           el('b', {}, labels[l] + ': '),
           prefs.script === 'roman' ? null : el('span', {class:'native-pron-value'}, 'Loading native pronunciation…'),
-          prefs.script === 'both' ? el('span', {class:'ro'}, it.ro) : null);
+          prefs.script !== 'native' ? el('span', {class:'ro'}, it.ro) : null);
       })
     : [el('p', {class:'te-pron', lang:'te'}, el('b', {}, 'తెలుగు ఉచ్చారణ: '), (it.tePron || romanToTelugu(it.ro))),
        prefs.script === 'native' ? null : el('p', {class:'ro'}, it.ro)];
