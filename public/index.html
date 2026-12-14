@@ -64,7 +64,7 @@ article{background:var(--panel);border:1px solid var(--line);border-radius:14px;
 .ref{font-size:.8rem;color:var(--gold);font-weight:600}
 .who{font-size:.85rem;color:var(--muted)}
 .ar{font-family:var(--arabic);font-size:var(--arabic-size,1.75rem);line-height:2.3;direction:rtl;text-align:right;margin:10px 0 6px;overflow-wrap:break-word}
-.ro{font-style:italic;color:var(--accent);margin:0 0 8px}\n.te-pron{margin:0 0 10px;color:var(--ink);font-size:1rem;line-height:1.9}.te-pron b{font-size:.78rem;color:var(--muted);display:block}
+.ro{font-style:italic;color:var(--accent);margin:0 0 8px}\n.te-pron,.native-pron{margin:0 0 10px;color:var(--ink);font-size:1rem;line-height:1.9}.te-pron b,.native-pron b{font-size:.78rem;color:var(--muted);display:block}.native-pron-value{display:block;font-weight:600}.native-pron .ro{display:block;margin:2px 0 0;font-size:.88rem}
 .lang{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .field{margin:0 0 8px}
 .field b{display:block;font-size:.75rem;font-weight:700;letter-spacing:.04em;color:var(--muted)}
@@ -297,10 +297,20 @@ function card(it) {
     const extra = prefs.langs.filter((l) => l !== 'en').map((l) => p[l]);
     return [p.en + (k === 'muhammad' ? ' ﷺ' : ' (AS)'), ...extra].join(' · ');
   });
+  const nativeLangs = prefs.langs.filter((l) => ['ta','kn','ml'].includes(l));
+  const pronunciation = nativeLangs.length
+    ? nativeLangs.map((l) => {
+        const labels = {ta:'தமிழ் உச்சரிப்பு',kn:'ಕನ್ನಡ ಉಚ್ಚಾರಣೆ',ml:'മലയാളം ഉച്ചാരണം'};
+        return el('p', {class:'native-pron', lang:l, 'data-pron-target':l, 'data-pron-source':it.ro},
+          el('b', {}, labels[l] + ': '),
+          prefs.script === 'roman' ? null : el('span', {class:'native-pron-value'}, 'Loading native pronunciation…'),
+          prefs.script === 'both' ? el('span', {class:'ro'}, it.ro) : null);
+      })
+    : [el('p', {class:'te-pron', lang:'te'}, el('b', {}, 'తెలుగు ఉచ్చారణ: '), (it.tePron || romanToTelugu(it.ro))),
+       prefs.script === 'native' ? null : el('p', {class:'ro'}, it.ro)];
   const box = el('div', {},
     el('p', { class: 'ar', lang: 'ar' }, it.ar),
-    el('p', { class: 'te-pron', lang: 'te' }, el('b', {}, 'తెలుగు ఉచ్చారణ: '), (it.tePron || romanToTelugu(it.ro))),
-    el('p', { class: 'ro' }, it.ro),
+    ...pronunciation,
     blocks(it, ['m', 'w', 'y']));
   return el('article', {},
     el('div', { class: 'head' }, el('h3', {}, it.title), el('span', { class: 'ref' }, it.ref)),
@@ -634,9 +644,43 @@ function drawControls() {
 }
 
 
-/* AI-assisted Tamil, Kannada and Malayalam translation layer.
-   Translations are cached locally. Arabic, Roman transliteration, Telugu pronunciation and references are excluded. */
+/* AI-assisted Tamil, Kannada and Malayalam translation and pronunciation layer.
+   Meaning translations and native-script pronunciation are cached locally. */
 const TRANSLATE_API = 'https://dua-zikr.nexora-javeed-081121.workers.dev/api/translate';
+const PRONUNCIATION_API = 'https://dua-zikr.nexora-javeed-081121.workers.dev/api/transliterate';
+const pronunciationCache = load('dz-pronunciation-cache-v1', {});
+async function transliterateVisiblePronunciations() {
+  const groups = {};
+  document.querySelectorAll('.native-pron[data-pron-source]').forEach((node) => {
+    const target = node.dataset.pronTarget;
+    const source = node.dataset.pronSource;
+    const value = pronunciationCache[target + '|' + source];
+    const output = node.querySelector('.native-pron-value');
+    if (output && value) { output.textContent = value; return; }
+    if (output && !groups[target]) groups[target] = [];
+    if (output && !groups[target].some(x => x.source === source)) groups[target].push({source,nodes:[]});
+    if (output) groups[target].find(x => x.source === source).nodes.push(output);
+  });
+  for (const [target, entries] of Object.entries(groups)) {
+    for (let i=0;i<entries.length;i+=8) {
+      const batch=entries.slice(i,i+8);
+      try {
+        const response=await fetch(PRONUNCIATION_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target,texts:batch.map(x=>x.source)})});
+        if(!response.ok) throw new Error('Pronunciation service unavailable');
+        const data=await response.json();
+        (data.transliterations||[]).forEach((value,index)=>{
+          if(!value) return;
+          const entry=batch[index];
+          pronunciationCache[target+'|'+entry.source]=value;
+          entry.nodes.forEach(node=>{if(node.isConnected) node.textContent=value;});
+        });
+        save('dz-pronunciation-cache-v1',pronunciationCache);
+      } catch(error) {
+        batch.forEach(entry=>entry.nodes.forEach(node=>{if(node.isConnected) node.textContent='Pronunciation could not load. Roman pronunciation: '+entry.source;}));
+      }
+    }
+  }
+}
 const TRANSLATE_LANGS = ['ta','kn','ml'];
 let translationCache = load('dz-translation-cache-v1', {});
 let translationQueue = [];
@@ -724,6 +768,7 @@ function render() {
   $('#quick-daily').onclick = () => go('daily'); $('#quick-zikr').onclick = () => go('zikr');
   $('#main').replaceChildren(...view().flat(Infinity).filter(Boolean));
   translateVisibleText();
+  transliterateVisiblePronunciations();
 }
 
 $('#q').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
