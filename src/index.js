@@ -1,5 +1,38 @@
+const ALLOWED_LANGS = new Set(["ta", "kn", "ml"]);
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Max-Age": "86400"
+};
+
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/translate") {
+      if (request.method === "OPTIONS") return new Response(null, {headers:corsHeaders});
+      if (request.method !== "POST") return new Response("Method not allowed", {status:405,headers:corsHeaders});
+      try {
+        const body = await request.json();
+        const target = String(body.target || "");
+        const texts = Array.isArray(body.texts) ? body.texts.slice(0, 8) : [];
+        if (!ALLOWED_LANGS.has(target) || !texts.length || texts.some(t => typeof t !== "string" || t.length > 4500)) {
+          return Response.json({error:"Invalid translation request"}, {status:400,headers:corsHeaders});
+        }
+        const translations = await Promise.all(texts.map(async (text) => {
+          const query = new URLSearchParams({client:"gtx",sl:"auto",tl:target,dt:"t",q:text});
+          const result = await fetch("https://translate.googleapis.com/translate_a/single?" + query.toString(), {
+            headers: {"Accept":"application/json"}
+          });
+          if (!result.ok) throw new Error("Translation provider returned " + result.status);
+          const data = await result.json();
+          return Array.isArray(data[0]) ? data[0].map(part => part[0] || "").join("") : text;
+        }));
+        return Response.json({translations, assisted:true}, {headers:{...corsHeaders,"Cache-Control":"no-store"}});
+      } catch (error) {
+        return Response.json({error:"Translation temporarily unavailable"}, {status:502,headers:corsHeaders});
+      }
+    }
     return env.ASSETS.fetch(request);
   }
 };
