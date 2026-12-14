@@ -25,7 +25,7 @@ input[type=search]{border-radius:14px;padding:13px 15px}article{border-radius:19
 :root{
   --bg:#f1f5f0; --panel:#fff; --soft:#e4eee7; --ink:#13241d; --muted:#52665c; --line:#d3dfd7;
   --accent:#0d6a4f; --on-accent:#fff; --gold:#8f6210;
-  --display:'Marcellus',Georgia,serif; --body:'Figtree','Noto Sans Telugu','Noto Sans Devanagari',system-ui,sans-serif;
+  --display:'Marcellus',Georgia,serif; --body:'Figtree','Noto Sans Telugu','Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Kannada','Noto Sans Malayalam',system-ui,sans-serif;
   --arabic:'Amiri Quran','Amiri','Scheherazade New','Traditional Arabic',serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -124,7 +124,7 @@ footer a{color:var(--accent)}
 <div class="controls">
   <div class="row" id="langs"><span>Meaning</span></div>
   <div class="row" id="scripts"><span>Letters</span></div>
-  <p class="audio-note">Tamil, Kannada and Malayalam are AI-assisted translations. Please verify religious wording with a qualified scholar. Translations are cached on this device; an internet connection is needed the first time.</p>
+  <p class="audio-note">Tamil, Kannada and Malayalam are machine-assisted first translations. Please verify religious wording with a qualified scholar. Translations are cached on this device; an internet connection is needed the first time.</p>
   <input type="search" id="q" placeholder="Search: forgiveness, sleep, rizq, Musa…" aria-label="Search all duas">
 </div>
 <nav role="tablist" id="tabs"></nav>
@@ -404,10 +404,10 @@ function viewZikr() {
 
 const note = (n) => el('article', {},
   el('div', { class: 'head' }, el('h3', {}, n.title), el('span', { class: 'ref' }, n.ref)),
-  prefs.langs.map((l) => el('div', { class: 'lang' },
+  prefs.langs.map((l) => el('div', { class: 'lang', lang: l },
     l === 'en' ? el('p', { class: 'field' }, n.x.en) : el('p', { class: 'field' },
-      prefs.script !== 'roman' ? el('span', { lang: l }, n.x[l]) : null,
-      prefs.script !== 'native' ? el('span', { class: prefs.script === 'both' ? 'r' : '' }, n.x[l + 'R']) : null))));
+      prefs.script !== 'roman' || ['ta','kn','ml'].includes(l) ? el('span', { lang: l }, n.x[l] || n.x.en) : null,
+      !['ta','kn','ml'].includes(l) && prefs.script !== 'native' ? el('span', { class: prefs.script === 'both' ? 'r' : '' }, n.x[l + 'R']) : null))));
 
 function viewTimes() {
   return [
@@ -650,15 +650,19 @@ function translateVisibleText() {
   const nodes = [];
   while (walker.nextNode()) {
     const node = walker.currentNode;
-    const raw = (node.nodeValue || '').trim();
-    if (!raw || !/[A-Za-z]/.test(raw) || node.__dzTranslated || node.__dzQueued) continue;
     const parent = node.parentElement;
     if (!parent || parent.closest('script,style,.ar,.ro,.te-pron,.ref,.r,input,textarea,select,code')) continue;
     const langBox = parent.closest('.lang');
     const target = langBox ? (langBox.getAttribute('lang') || uiLang) : uiLang;
-    if (!TRANSLATE_LANGS.includes(target)) continue;
+    const original = node.__dzOriginal || (node.nodeValue || '').trim();
+    if (node.__dzTranslated && node.__dzTarget !== target) {
+      node.nodeValue = original; node.__dzTranslated = false;
+    }
+    if (!target && node.__dzTranslated) { node.nodeValue = original; node.__dzTranslated = false; }
+    if (!original || !/[A-Za-z]/.test(original) || !TRANSLATE_LANGS.includes(target) || node.__dzQueued || (node.__dzTranslated && node.__dzTarget === target)) continue;
+    node.__dzOriginal = original;
     node.__dzQueued = true;
-    nodes.push({node, source: raw, target});
+    nodes.push({node, source: original, target});
   }
   translationQueue.push(...nodes);
   runTranslationQueue();
@@ -692,7 +696,7 @@ async function runTranslationQueue() {
     }
     batch.forEach(({node,source,target}) => {
       const value = translationCache[target + '|' + source];
-      if (value && node.isConnected) { node.nodeValue = value; node.__dzTranslated = true; }
+      if (value && node.isConnected) { node.nodeValue = value; node.__dzTranslated = true; node.__dzTarget = target; }
       else node.__dzQueued = false;
     });
   }
