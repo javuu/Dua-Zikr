@@ -269,9 +269,12 @@ function fullVerses(v) {
   const langs = prefs.langs.filter((l) => l !== 'en');
   if (!v || !langs.length) return null;
   return el('details', {}, el('summary', {}, 'Full verse translation (QuranEnc)'),
-    v.map((a) => langs.map((l) => el('div', {},
-      el('p', { lang: l }, a.r + '  ' + a[l]),
-      a[l[0] + 'n'] ? el('p', { class: 'notes', lang: l }, a[l[0] + 'n']) : null))));
+    v.map((a) => langs.map((l) => {
+      const source = a[l] || a.en || a.te || a.hi || '';
+      return el('div', { class: 'lang', lang: l },
+        el('p', { lang: l }, a.r + '  ' + source),
+        a[l[0] + 'n'] ? el('p', { class: 'notes', lang: l }, a[l[0] + 'n']) : null);
+    })));
 }
 
 function copyBtn(it, box) {
@@ -414,7 +417,7 @@ function viewTimes() {
     D.whyv.map((a) => el('article', {},
       el('div', { class: 'head' }, el('h3', {}, a.r === '40:60' ? 'Allah promises to answer' : 'Allah is near'), el('span', { class: 'ref' }, 'Quran ' + a.r)),
       el('p', { class: 'ar', lang: 'ar' }, a.ar),
-      prefs.langs.map((l) => el('div', { class: 'lang' }, el('p', { lang: l }, a[l]), a[l[0] + 'n'] && l !== 'en' ? el('details', {}, el('summary', {}, 'Translator notes'), el('p', { class: 'notes' }, a[l[0] + 'n'])) : l === 'en' && a.enn ? el('p', { class: 'notes' }, a.enn) : null)))),
+      prefs.langs.map((l) => el('div', { class: 'lang', lang: l }, el('p', { lang: l }, a[l] || a.en || a.te || a.hi || ''), a[l[0] + 'n'] && l !== 'en' ? el('details', {}, el('summary', {}, 'Translator notes'), el('p', { class: 'notes' }, a[l[0] + 'n'])) : l === 'en' && a.enn ? el('p', { class: 'notes' }, a.enn) : null)))),
     el('h2', {}, 'Manners of dua'),
     D.why.map(note),
     el('p', { class: 'empty' }, 'Quran duas may be said in sujood with the intention of dua rather than recitation, as many scholars explain.'),
@@ -629,6 +632,76 @@ function drawControls() {
   $('#scripts').replaceChildren(el('span', {}, 'Letters'), ...Object.entries(SCRIPT).map(([k, v]) => chip(v, prefs.script === k, () => { prefs.script = k; save('dz-prefs', prefs); render(); })));
 }
 
+
+/* AI-assisted Tamil, Kannada and Malayalam translation layer.
+   Translations are cached locally. Arabic, Roman transliteration, Telugu pronunciation and references are excluded. */
+const TRANSLATE_API = 'https://dua-zikr.nexora-javeed-081121.workers.dev/api/translate';
+const TRANSLATE_LANGS = ['ta','kn','ml'];
+let translationCache = load('dz-translation-cache-v1', {});
+let translationQueue = [];
+let translationRunning = false;
+function activeUiLanguage() {
+  return prefs.langs.find((l) => TRANSLATE_LANGS.includes(l)) || '';
+}
+function translateVisibleText() {
+  const uiLang = activeUiLanguage();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const raw = (node.nodeValue || '').trim();
+    if (!raw || !/[A-Za-z]/.test(raw) || node.__dzTranslated || node.__dzQueued) continue;
+    const parent = node.parentElement;
+    if (!parent || parent.closest('script,style,.ar,.ro,.te-pron,.ref,.r,input,textarea,select,code')) continue;
+    const langBox = parent.closest('.lang');
+    const target = langBox ? (langBox.getAttribute('lang') || uiLang) : uiLang;
+    if (!TRANSLATE_LANGS.includes(target)) continue;
+    node.__dzQueued = true;
+    nodes.push({node, source: raw, target});
+  }
+  translationQueue.push(...nodes);
+  runTranslationQueue();
+}
+async function runTranslationQueue() {
+  if (translationRunning || !translationQueue.length) return;
+  translationRunning = true;
+  while (translationQueue.length) {
+    const first = translationQueue.shift();
+    const batch = [first];
+    for (let i = 0; i < translationQueue.length && batch.length < 8;) {
+      if (translationQueue[i].target === first.target) batch.push(translationQueue.splice(i,1)[0]);
+      else i++;
+    }
+    const missing = batch.filter(x => !translationCache[x.target + '|' + x.source]);
+    if (missing.length) {
+      try {
+        const response = await fetch(TRANSLATE_API, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({target:first.target,texts:missing.map(x=>x.source)})
+        });
+        if (!response.ok) throw new Error('Translation unavailable');
+        const result = await response.json();
+        (result.translations || []).forEach((value,i) => {
+          if (value) translationCache[missing[i].target + '|' + missing[i].source] = value;
+        });
+        save('dz-translation-cache-v1', translationCache);
+      } catch (error) {
+        batch.forEach(x => { x.node.__dzQueued = false; });
+      }
+    }
+    batch.forEach(({node,source,target}) => {
+      const value = translationCache[target + '|' + source];
+      if (value && node.isConnected) { node.nodeValue = value; node.__dzTranslated = true; }
+      else node.__dzQueued = false;
+    });
+  }
+  translationRunning = false;
+}
+const translationObserver = new MutationObserver((records) => {
+  if (records.some(r => r.addedNodes.length)) translateVisibleText();
+});
+translationObserver.observe(document.body,{childList:true,subtree:true});
+
 function go(t) {
   tab = t; query = ''; $('#q').value = '';
   try { history.replaceState(null, '', '#' + t); } catch {}
@@ -645,6 +718,7 @@ function render() {
   $('#dashboard').innerHTML = '<section class="welcome-card"><div class="eyebrow">A MOMENT OF REMEMBRANCE</div><h2>Bring your heart closer to Allah.</h2><p>Read a dua, remember Allah, and build a gentle daily habit.</p><div class="quick-actions"><button class="primary-action" id="quick-daily">Explore daily duas</button><button class="quiet-action" id="quick-zikr">Open zikr counter</button><a class="support-action" href="https://rzp.io/rzp/donation-wahyain" target="_blank" rel="noopener noreferrer">♥ Support Wahyain Foundation ↗</a></div></section><div class="stat-grid"><div class="stat-card"><span>Today’s zikr taps</span><strong>'+taps+'</strong><small>Saved on this device</small></div><div class="stat-card"><span>Saved duas</span><strong>'+favorites.length+'</strong><small>Your collection</small></div><div class="stat-card"><span>Duas library</span><strong>'+D.items.length+'</strong><small>Explore and learn</small></div><div class="stat-card"><span>Reading streak</span><strong>'+streak.current+'</strong><small>Best: '+streak.best+' days</small></div></div>';
   $('#quick-daily').onclick = () => go('daily'); $('#quick-zikr').onclick = () => go('zikr');
   $('#main').replaceChildren(...view().flat(Infinity).filter(Boolean));
+  translateVisibleText();
 }
 
 $('#q').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
