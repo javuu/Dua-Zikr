@@ -43,11 +43,17 @@ export default {
             });
             if (!result.ok) throw new Error("Transliteration provider returned " + result.status);
             const data = await result.json();
-            const candidates = data && data[0] === "SUCCESS" && data[1] && data[1][0] && data[1][0][1];
-            if (!Array.isArray(candidates) || !candidates.length || !candidates[0]) {
+            const segments = data && data[0] === "SUCCESS" && Array.isArray(data[1]) ? data[1] : [];
+            // Google Input Tools returns one candidate group per word/segment.
+            // Collect every segment; reading only data[1][0] truncates long duas.
+            const segmentTexts = segments.map((segment) =>
+              Array.isArray(segment) && Array.isArray(segment[1]) ? segment[1][0] : ""
+            ).filter(Boolean);
+            const convertedChunk = segmentTexts.join(" ");
+            if (!convertedChunk) {
               throw new Error("Transliteration returned an incomplete passage");
             }
-            converted.push(candidates[0]);
+            converted.push(convertedChunk);
           }
           return converted.join(" ");
         }));
