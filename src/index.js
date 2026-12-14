@@ -20,14 +20,36 @@ export default {
           return Response.json({error:"Invalid transliteration request"}, {status:400,headers:corsHeaders});
         }
         const transliterations = await Promise.all(texts.map(async (text) => {
-          const query = new URLSearchParams({text, itc:target + "-t-i0-und", num:"1"});
-          const result = await fetch("https://inputtools.google.com/request?" + query.toString(), {
-            headers: {"Accept":"application/json"}
-          });
-          if (!result.ok) throw new Error("Transliteration provider returned " + result.status);
-          const data = await result.json();
-          const candidates = data && data[0] === "SUCCESS" && data[1] && data[1][0] && data[1][0][1];
-          return Array.isArray(candidates) && candidates.length ? candidates[0] : "";
+          // Transliterate long zikr passages in short word-safe chunks. The
+          // input-method endpoint can omit the tail of very long requests.
+          const words = text.trim().split(/\\s+/).filter(Boolean);
+          const chunks = [];
+          let current = "";
+          for (const word of words) {
+            const next = current ? current + " " + word : word;
+            if (next.length > 72 && current) {
+              chunks.push(current);
+              current = word;
+            } else {
+              current = next;
+            }
+          }
+          if (current) chunks.push(current);
+          const converted = [];
+          for (const chunk of chunks) {
+            const query = new URLSearchParams({text:chunk, itc:target + "-t-i0-und", num:"1"});
+            const result = await fetch("https://inputtools.google.com/request?" + query.toString(), {
+              headers: {"Accept":"application/json"}
+            });
+            if (!result.ok) throw new Error("Transliteration provider returned " + result.status);
+            const data = await result.json();
+            const candidates = data && data[0] === "SUCCESS" && data[1] && data[1][0] && data[1][0][1];
+            if (!Array.isArray(candidates) || !candidates.length || !candidates[0]) {
+              throw new Error("Transliteration returned an incomplete passage");
+            }
+            converted.push(candidates[0]);
+          }
+          return converted.join(" ");
         }));
         return Response.json({transliterations, assisted:true}, {headers:{...corsHeaders,"Cache-Control":"no-store"}});
       } catch (error) {
