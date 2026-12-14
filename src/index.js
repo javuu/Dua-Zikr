@@ -9,6 +9,31 @@ const corsHeaders = {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/transliterate") {
+      if (request.method === "OPTIONS") return new Response(null, {headers:corsHeaders});
+      if (request.method !== "POST") return new Response("Method not allowed", {status:405,headers:corsHeaders});
+      try {
+        const body = await request.json();
+        const target = String(body.target || "");
+        const texts = Array.isArray(body.texts) ? body.texts.slice(0, 8) : [];
+        if (!ALLOWED_LANGS.has(target) || !texts.length || texts.some(t => typeof t !== "string" || t.length > 4500)) {
+          return Response.json({error:"Invalid transliteration request"}, {status:400,headers:corsHeaders});
+        }
+        const transliterations = await Promise.all(texts.map(async (text) => {
+          const query = new URLSearchParams({text, itc:target + "-t-i0-und", num:"1"});
+          const result = await fetch("https://inputtools.google.com/request?" + query.toString(), {
+            headers: {"Accept":"application/json"}
+          });
+          if (!result.ok) throw new Error("Transliteration provider returned " + result.status);
+          const data = await result.json();
+          const candidates = data && data[0] === "SUCCESS" && data[1] && data[1][0] && data[1][0][1];
+          return Array.isArray(candidates) && candidates.length ? candidates[0] : "";
+        }));
+        return Response.json({transliterations, assisted:true}, {headers:{...corsHeaders,"Cache-Control":"no-store"}});
+      } catch (error) {
+        return Response.json({error:"Pronunciation temporarily unavailable"}, {status:502,headers:corsHeaders});
+      }
+    }
     if (url.pathname === "/api/translate") {
       if (request.method === "OPTIONS") return new Response(null, {headers:corsHeaders});
       if (request.method !== "POST") return new Response("Method not allowed", {status:405,headers:corsHeaders});
