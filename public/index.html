@@ -659,7 +659,7 @@ function translateVisibleText() {
       node.nodeValue = original; node.__dzTranslated = false;
     }
     if (!target && node.__dzTranslated) { node.nodeValue = original; node.__dzTranslated = false; }
-    if (!original || !/[A-Za-z]/.test(original) || !TRANSLATE_LANGS.includes(target) || node.__dzQueued || (node.__dzTranslated && node.__dzTarget === target)) continue;
+    if (!original || (!langBox && !/[A-Za-z]/.test(original)) || !TRANSLATE_LANGS.includes(target) || node.__dzQueued || (node.__dzTranslated && node.__dzTarget === target)) continue;
     node.__dzOriginal = original;
     node.__dzQueued = true;
     nodes.push({node, source: original, target});
