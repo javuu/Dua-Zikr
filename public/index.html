@@ -291,23 +291,25 @@ function copyBtn(it, box) {
 }
 
 function toggleFavorite(id) { favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id]; save('dz-favorites', favorites); }
+function pronunciationBlock(it) {
+  const nativeLangs = prefs.langs.filter((l) => ['ta','kn','ml'].includes(l));
+  if (nativeLangs.length) {
+    const labels = {ta:'தமிழ் உச்சரிப்பு',kn:'ಕನ್ನಡ ಉಚ್ಚಾರಣೆ',ml:'മലയാളം ഉച്ചാരണം'};
+    return nativeLangs.map((l) => el('p', {class:'native-pron', lang:l, 'data-pron-target':l, 'data-pron-source':it.ro},
+      el('b', {}, labels[l] + ': '),
+      prefs.script === 'roman' ? null : el('span', {class:'native-pron-value'}, 'Loading native pronunciation…'),
+      prefs.script !== 'native' ? el('span', {class:'ro'}, it.ro) : null));
+  }
+  return [el('p', {class:'te-pron', lang:'te'}, el('b', {}, 'తెలుగు ఉచ్చారణ: '), (it.tePron || romanToTelugu(it.ro))),
+    prefs.script === 'native' ? null : el('p', {class:'ro'}, it.ro)];
+}
 function card(it) {
   const names = (it.who || []).filter((k) => pname[k]).map((k) => {
     const p = pname[k];
     const extra = prefs.langs.filter((l) => l !== 'en').map((l) => p[l]);
     return [p.en + (k === 'muhammad' ? ' ﷺ' : ' (AS)'), ...extra].join(' · ');
   });
-  const nativeLangs = prefs.langs.filter((l) => ['ta','kn','ml'].includes(l));
-  const pronunciation = nativeLangs.length
-    ? nativeLangs.map((l) => {
-        const labels = {ta:'தமிழ் உச்சரிப்பு',kn:'ಕನ್ನಡ ಉಚ್ಚಾರಣೆ',ml:'മലയാളം ഉച്ചാരണം'};
-        return el('p', {class:'native-pron', lang:l, 'data-pron-target':l, 'data-pron-source':it.ro},
-          el('b', {}, labels[l] + ': '),
-          prefs.script === 'roman' ? null : el('span', {class:'native-pron-value'}, 'Loading native pronunciation…'),
-          prefs.script !== 'native' ? el('span', {class:'ro'}, it.ro) : null);
-      })
-    : [el('p', {class:'te-pron', lang:'te'}, el('b', {}, 'తెలుగు ఉచ్చారణ: '), (it.tePron || romanToTelugu(it.ro))),
-       prefs.script === 'native' ? null : el('p', {class:'ro'}, it.ro)];
+  const pronunciation = pronunciationBlock(it);
   const box = el('div', {},
     el('p', { class: 'ar', lang: 'ar' }, it.ar),
     ...pronunciation,
@@ -391,8 +393,7 @@ function viewZikr() {
         el('button', { type: 'button', onclick: () => set(Math.max(0, (counts.c[k] || 0) - 1)) }, '−1'),
         el('button', { type: 'button', onclick: () => set(0) }, 'Reset')),
       el('p', { class: 'ar', lang: 'ar' }, it.ar),
-      el('p', { class: 'te-pron', lang: 'te' }, el('b', {}, 'తెలుగు ఉచ్చారణ: '), (it.tePron || romanToTelugu(it.ro))),
-      el('p', { class: 'ro' }, it.ro),
+      ...pronunciationBlock(it),
       blocks(it, ['m']));
   };
 
