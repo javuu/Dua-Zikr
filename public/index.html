@@ -282,7 +282,7 @@ function copyBtn(it, box) {
   return el('button', { type: 'button', onclick: async (e) => {
     const b = e.currentTarget;
     const text = [it.title, it.ar, it.tePron, it.ro,
-      ...prefs.langs.flatMap((l) => l === 'en' ? [it.m.en] : [prefs.script !== 'roman' ? it.m[l] : null, prefs.script !== 'native' ? it.m[l + 'R'] : null]),
+      ...prefs.langs.flatMap((l) => l === 'en' ? [it.m.en] : [prefs.script !== 'roman' || ['ta','kn','ml'].includes(l) ? (it.m[l] || translationCache[l + '|' + it.m.en] || it.m.en) : null, !['ta','kn','ml'].includes(l) && prefs.script !== 'native' ? it.m[l + 'R'] : null]),
       it.ref].filter(Boolean).join('\n\n');
     try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
     catch { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected, now copy'; }
