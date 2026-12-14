@@ -17,7 +17,7 @@ nav button{border:0;border-radius:11px;font-size:.84rem;padding:9px 3px;color:va
 input[type=search]{border-radius:14px;padding:13px 15px}article{border-radius:19px;padding:18px;box-shadow:0 5px 18px #193b2b07}.ar{font-size:2rem;line-height:2.15;color:#174b37}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{border-radius:999px;padding:7px 14px}
 @media(max-width:560px){.wrap{padding-left:14px;padding-right:14px}.welcome-card{padding:20px}.stat-grid{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card{padding:11px 9px}.stat-card span,.stat-card small{font-size:.69rem}.stat-card strong{font-size:1.4rem}nav{gap:2px}nav button{font-size:.74rem}.ar{font-size:var(--arabic-size,1.75rem)}}
 
-.seerah-hero{background:linear-gradient(135deg,#123f31,#087452);color:#fff;border-radius:20px;padding:20px;margin:12px 0}.seerah-hero h2{color:#fff;margin:0 0 6px}.seerah-hero p{color:#e0eee6;margin:0}.seerah-list{display:grid;gap:10px}.seerah-item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.seerah-item h3{color:var(--accent)}.seerah-meta{font-size:.78rem;color:var(--muted);margin:3px 0 8px}.seerah-reader{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}.seerah-reader p{line-height:1.85}.seerah-ref{background:var(--soft);padding:10px 12px;border-radius:10px}.seerah-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.seerah-progress{font-size:.82rem;color:var(--muted)}nav{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:560px){nav button{font-size:.68rem;padding:7px 1px}}
+.seerah-hero{background:linear-gradient(135deg,#123f31,#087452);color:#fff;border-radius:20px;padding:20px;margin:12px 0}.seerah-hero h2{color:#fff;margin:0 0 6px}.seerah-hero p{color:#e0eee6;margin:0}.seerah-list{display:grid;gap:10px}.seerah-item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.seerah-item h3{color:var(--accent)}.seerah-meta{font-size:.78rem;color:var(--muted);margin:3px 0 8px}.seerah-reader{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}.seerah-reader p{line-height:1.85}.seerah-ref{background:var(--soft);padding:10px 12px;border-radius:10px}.seerah-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.seerah-progress{font-size:.82rem;color:var(--muted)}.seerah-language-content{margin-top:14px;padding-top:10px}.seerah-language-label{font-size:.78rem;font-weight:700;color:var(--accent);margin-bottom:8px}.seerah-language-content h3,.seerah-language-content h4{margin-top:10px}nav{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:560px){nav button{font-size:.68rem;padding:7px 1px}}
 </style></head><body>
 <title>Dua & Zikr</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -440,7 +440,70 @@ function viewTimes() {
 }
 
 let seerahCurrent='';let seerahDone=load('dz-seerah-read',[]);let seerahSaved=load('dz-seerah-bookmarks',[]);
-function viewSeerah(){const chapters=window.SEERAH_DATA||[];const progress=chapters.length?Math.round(seerahDone.length*100/chapters.length):0;const open=id=>{seerahCurrent=id;render();};if(seerahCurrent){const c=chapters.find(x=>x.id===seerahCurrent);if(c)return [el('button',{type:'button',onclick:()=>{seerahCurrent='';render();}},'← All chapters'),el('article',{class:'seerah-reader'},el('div',{class:'seerah-meta'},c.period),el('h2',{},c.title),el('p',{class:'who'},c.summary),...c.body.map(p=>el('p',{},p)),el('h3',{},'Qur’an and Hadith references'),el('div',{class:'seerah-ref'},c.refs.join(' · ')),el('h3',{},'Lessons to practise'),el('ul',{},...c.lessons.map(x=>el('li',{},x))),el('div',{class:'seerah-actions'},el('button',{type:'button',onclick:()=>{seerahSaved=seerahSaved.includes(c.id)?seerahSaved.filter(x=>x!==c.id):[...seerahSaved,c.id];save('dz-seerah-bookmarks',seerahSaved);render();}},seerahSaved.includes(c.id)?'★ Bookmarked':'☆ Bookmark'),el('button',{type:'button',onclick:()=>{if(!seerahDone.includes(c.id))seerahDone=[...seerahDone,c.id];save('dz-seerah-read',seerahDone);const i=chapters.findIndex(x=>x.id===c.id);seerahCurrent=chapters[i+1]?.id||'';render();}},seerahDone.includes(c.id)?'Read again':'Mark complete & continue')))];}return [el('section',{class:'seerah-hero'},el('div',{class:'eyebrow'},'LEARN THE LIFE AND EXAMPLE'),el('h2',{},'Seerah of Prophet Muhammad ﷺ'),el('p',{},'An original chronological learning series grounded in Qur’anic passages and cited reports. Read, reflect and practise the Sunnah.')),el('p',{class:'seerah-progress'},seerahDone.length+' of '+chapters.length+' chapters completed · '+progress+'% · '+seerahSaved.length+' bookmarks'),el('div',{class:'bar'},el('i',{style:'width:'+progress+'%'})),el('p',{class:'notes'},'This is the English master edition. Telugu, Hindi, Kannada, Tamil and Malayalam editions remain to be prepared and reviewed. Historical reports are identified with their sources; differing reports are not stated as certain. This original text is not a reproduction or translation of the supplied book.'),el('div',{class:'seerah-list'},...chapters.map((c,i)=>el('article',{class:'seerah-item'},el('div',{class:'head'},el('h3',{},(i+1)+'. '+c.title),el('span',{class:'ref'},seerahDone.includes(c.id)?'✓ Read':c.period)),el('p',{class:'seerah-meta'},c.summary),el('p',{},c.body[0].slice(0,220)+'…'),el('div',{class:'seerah-actions'},el('button',{type:'button',onclick:()=>open(c.id)},'Read chapter'),el('button',{type:'button',onclick:()=>{seerahSaved=seerahSaved.includes(c.id)?seerahSaved.filter(x=>x!==c.id):[...seerahSaved,c.id];save('dz-seerah-bookmarks',seerahSaved);render();}},seerahSaved.includes(c.id)?'★ Saved':'☆ Save')))))];}
+function seerahLanguageBlock(lang,c,compact=false){
+  const content=[
+    el('div',{class:'seerah-language-label'},LANG[lang]+' · '+(compact?'':'Full chapter')),
+    el('h3',{},c.title),
+    el('p',{class:'who'},c.summary)
+  ];
+  if(compact){
+    content.push(el('p',{},c.body[0].slice(0,220)+'…'));
+  }else{
+    content.push(...c.body.map(p=>el('p',{},p)));
+    content.push(el('h4',{},'Qur’an and Hadith references'));
+    content.push(el('div',{class:'seerah-ref'},c.refs.join(' · ')));
+    content.push(el('h4',{},'Lessons to practise'));
+    content.push(el('ul',{},...c.lessons.map(x=>el('li',{},x))));
+  }
+  return el('div',{class:'lang seerah-language-content',lang},...content);
+}
+function viewSeerah(){
+  const chapters=window.SEERAH_DATA||[];
+  const progress=chapters.length?Math.round(seerahDone.length*100/chapters.length):0;
+  const languages=prefs.langs.filter(l=>l!=='en'&&LANG[l]);
+  const open=id=>{seerahCurrent=id;render();};
+  if(seerahCurrent){
+    const c=chapters.find(x=>x.id===seerahCurrent);
+    if(c)return [
+      el('button',{type:'button',onclick:()=>{seerahCurrent='';render();}},'← All chapters'),
+      el('article',{class:'seerah-reader'},
+        el('div',{class:'seerah-meta'},c.period),
+        el('h2',{},c.title),
+        el('p',{class:'who'},c.summary),
+        ...c.body.map(p=>el('p',{},p)),
+        el('h3',{},'Qur’an and Hadith references'),
+        el('div',{class:'seerah-ref'},c.refs.join(' · ')),
+        el('h3',{},'Lessons to practise'),
+        el('ul',{},...c.lessons.map(x=>el('li',{},x))),
+        ...languages.map(l=>seerahLanguageBlock(l,c,false)),
+        el('div',{class:'seerah-actions'},
+          el('button',{type:'button',onclick:()=>{seerahSaved=seerahSaved.includes(c.id)?seerahSaved.filter(x=>x!==c.id):[...seerahSaved,c.id];save('dz-seerah-bookmarks',seerahSaved);render();}},seerahSaved.includes(c.id)?'★ Bookmarked':'☆ Bookmark'),
+          el('button',{type:'button',onclick:()=>{if(!seerahDone.includes(c.id))seerahDone=[...seerahDone,c.id];save('dz-seerah-read',seerahDone);const i=chapters.findIndex(x=>x.id===c.id);seerahCurrent=chapters[i+1]?.id||'';render();}},seerahDone.includes(c.id)?'Read again':'Mark complete & continue')
+        )
+      )
+    ];
+  }
+  return [
+    el('section',{class:'seerah-hero'},
+      el('div',{class:'eyebrow'},'LEARN THE LIFE AND EXAMPLE'),
+      el('h2',{},'Seerah of Prophet Muhammad ﷺ'),
+      el('p',{},'An original chronological learning series grounded in Qur’anic passages and cited reports. Read, reflect and practise the Sunnah.')
+    ),
+    el('p',{class:'seerah-progress'},seerahDone.length+' of '+chapters.length+' chapters completed · '+progress+'% · '+seerahSaved.length+' bookmarks'),
+    el('div',{class:'bar'},el('i',{style:'width:'+progress+'%'})),
+    el('p',{class:'notes'},'English is the master edition. Translations are generated on demand for the languages selected in Settings and cached on this device. Machine-assisted translations should be reviewed by knowledgeable native speakers before being treated as scholarly editions. Historical reports are identified with their sources; differing reports are not stated as certain.'),
+    el('div',{class:'seerah-list'},...chapters.map((c,i)=>el('article',{class:'seerah-item'},
+      el('div',{class:'head'},el('h3',{},(i+1)+'. '+c.title),el('span',{class:'ref'},seerahDone.includes(c.id)?'✓ Read':c.period)),
+      el('p',{class:'seerah-meta'},c.summary),
+      el('p',{},c.body[0].slice(0,220)+'…'),
+      ...languages.map(l=>seerahLanguageBlock(l,c,true)),
+      el('div',{class:'seerah-actions'},
+        el('button',{type:'button',onclick:()=>open(c.id)},'Read chapter'),
+        el('button',{type:'button',onclick:()=>{seerahSaved=seerahSaved.includes(c.id)?seerahSaved.filter(x=>x!==c.id):[...seerahSaved,c.id];save('dz-seerah-bookmarks',seerahSaved);render();}},seerahSaved.includes(c.id)?'★ Saved':'☆ Save')
+      )
+    )))
+  ];
+}
 function viewSaved() { const saved = D.items.filter(i => favorites.includes(i.id)); return [el('h2', {}, 'Your saved duas'), saved.length ? saved.map(card) : el('p', { class: 'empty' }, 'No saved duas yet. Tap ☆ Save on any dua to add it here.')]; }
 function viewSearch() {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -687,7 +750,7 @@ async function transliterateVisiblePronunciations() {
     }
   }
 }
-const TRANSLATE_LANGS = ['ta','kn','ml'];
+const TRANSLATE_LANGS = ['te','hi','ta','kn','ml'];
 let translationCache = load('dz-translation-cache-v1', {});
 let translationQueue = [];
 let translationRunning = false;
