@@ -649,7 +649,7 @@ function drawControls() {
    Meaning translations and native-script pronunciation are cached locally. */
 const TRANSLATE_API = 'https://dua-zikr.nexora-javeed-081121.workers.dev/api/translate';
 const PRONUNCIATION_API = 'https://dua-zikr.nexora-javeed-081121.workers.dev/api/transliterate';
-const pronunciationCache = load('dz-pronunciation-cache-v1', {});
+const pronunciationCache = load('dz-pronunciation-cache-v2', {});
 async function transliterateVisiblePronunciations() {
   const groups = {};
   document.querySelectorAll('.native-pron[data-pron-source]').forEach((node) => {
@@ -675,7 +675,7 @@ async function transliterateVisiblePronunciations() {
           pronunciationCache[target+'|'+entry.source]=value;
           entry.nodes.forEach(node=>{if(node.isConnected) node.textContent=value;});
         });
-        save('dz-pronunciation-cache-v1',pronunciationCache);
+        save('dz-pronunciation-cache-v2',pronunciationCache);
       } catch(error) {
         batch.forEach(entry=>entry.nodes.forEach(node=>{if(node.isConnected) node.textContent='Pronunciation could not load. Roman pronunciation: '+entry.source;}));
       }
