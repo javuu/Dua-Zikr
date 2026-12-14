@@ -93,6 +93,25 @@ footer a{color:var(--accent)}
 .setting-row input[type=time]{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
 .setting-row button{min-height:36px}
 .audio-note{font-size:.78rem;color:var(--muted)}
+
+/* Multilingual Hijri calendar */
+#hijri-calendar{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:8px 0 14px;box-shadow:0 5px 18px #193b2b08}
+.hijri-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.hijri-kicker{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.hijri-date{font-size:1.18rem;color:var(--accent);font-weight:700;margin:3px 0}
+.hijri-greg{font-size:.82rem;color:var(--muted)}
+.hijri-monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px}
+.hijri-monthname{text-align:center;min-width:0;flex:1}
+.hijri-monthname strong{display:block;font-family:var(--arabic);font-size:1.25rem;color:var(--accent);direction:rtl}
+.hijri-monthname span{display:block;font-size:.78rem;color:var(--muted);line-height:1.5}
+.hijri-monthbar button{min-width:38px;padding:4px 10px}
+.hijri-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.hijri-weekday{text-align:center;font-size:.68rem;line-height:1.35;color:var(--muted);padding:5px 0;font-weight:700}
+.hijri-day{min-height:39px;border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;font-size:.9rem;background:var(--bg)}
+.hijri-day.today{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:800;box-shadow:0 0 0 2px var(--gold)}
+.hijri-day.empty{border-color:transparent;background:transparent}
+.hijri-note{font-size:.7rem;color:var(--muted);margin:10px 0 0;line-height:1.5}
+@media(max-width:420px){#hijri-calendar{padding:12px}.hijri-day{min-height:35px}.hijri-grid{gap:3px}.hijri-weekday{font-size:.62rem}}
 </style>
 
 <div class="wrap">
@@ -100,6 +119,7 @@ footer a{color:var(--accent)}
   <h1>Dua &amp; Zikr</h1>
   <p>Duas of the prophets and daily life, with meanings in తెలుగు, हिन्दी and English</p>
 </header>
+<section id="hijri-calendar" aria-label="Islamic Hijri calendar"></section>
 <div id="now"></div><section id="namaz-panel" aria-label="Daily Namaz table"></section><section id="dashboard"></section>
 <div class="controls">
   <div class="row" id="langs"><span>Meaning</span></div>
@@ -504,6 +524,83 @@ function requestNamazLocation() {
   },{enableHighAccuracy:false,timeout:12000,maximumAge:3600000});
 }
 
+/* ---------- multilingual Hijri calendar ---------- */
+let hijriOffset = 0;
+const HIJRI_MONTHS = [
+  { ar:'مُحَرَّم', te:'ముహర్రం', hi:'मुहर्रम', en:'Muharram' },
+  { ar:'صَفَر', te:'సఫర్', hi:'सफ़र', en:'Safar' },
+  { ar:'رَبِيع الأَوَّل', te:'రబీఉల్ అవ్వల్', hi:'रबीउल अव्वल', en:'Rabi al-Awwal' },
+  { ar:'رَبِيع الآخِر', te:'రబీఉస్ సానీ', hi:'रबीउस्सानी', en:'Rabi al-Thani' },
+  { ar:'جُمَادَى الأُولَى', te:'జుమాదల్ ఊలా', hi:'जमादुल ऊला', en:'Jumada al-Ula' },
+  { ar:'جُمَادَى الآخِرَة', te:'జుమాదల్ ఆఖిరా', hi:'जमादुल आखिरह', en:'Jumada al-Akhirah' },
+  { ar:'رَجَب', te:'రజబ్', hi:'रजब', en:'Rajab' },
+  { ar:'شَعْبَان', te:'షాబాన్', hi:'शाबान', en:'Sha’ban' },
+  { ar:'رَمَضَان', te:'రమదాన్', hi:'रमज़ान', en:'Ramadan' },
+  { ar:'شَوَّال', te:'షవ్వాల్', hi:'शव्वाल', en:'Shawwal' },
+  { ar:'ذُو القَعْدَة', te:'జుల్ ఖఅదా', hi:'ज़ुल क़ादा', en:'Dhu al-Qadah' },
+  { ar:'ذُو الحِجَّة', te:'జుల్ హిజ్జా', hi:'ज़ुल हिज्जा', en:'Dhu al-Hijjah' }
+];
+const HIJRI_WEEKDAYS = [
+  ['ఆది','रवि','Sun'],['సోమ','सोम','Mon'],['మంగళ','मंगल','Tue'],
+  ['బుధ','बुध','Wed'],['గురు','गुरु','Thu'],['శుక్ర','शुक्र','Fri'],['శని','शनि','Sat']
+];
+const hijriFormatter = (() => {
+  try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}); }
+  catch { return new Intl.DateTimeFormat('en-u-ca-islamic-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}); }
+})();
+function hijriParts(date) {
+  const p = Object.fromEntries(hijriFormatter.formatToParts(date).map(x=>[x.type,x.value]));
+  return {day:Number(p.day),month:Number(p.month),year:Number(p.year)};
+}
+function drawHijriCalendar() {
+  const today = new Date();
+  const anchor = new Date(today.getFullYear(),today.getMonth()+hijriOffset,Math.min(today.getDate(),28));
+  const current = hijriParts(anchor);
+  let first = new Date(anchor);
+  for(let i=0;i<30;i++){
+    const prev = new Date(first); prev.setDate(prev.getDate()-1);
+    const p = hijriParts(prev);
+    if(p.month!==current.month || p.year!==current.year) break;
+    first = prev;
+  }
+  const monthInfo = HIJRI_MONTHS[(current.month-1+12)%12];
+  const todayHijri = hijriParts(today);
+  const todayMonth = HIJRI_MONTHS[(todayHijri.month-1+12)%12];
+  const grid = el('div',{class:'hijri-grid','aria-label':'Hijri month dates'});
+  HIJRI_WEEKDAYS.forEach((d)=>grid.append(el('div',{class:'hijri-weekday'},d[0]+'\n'+d[1]+'\n'+d[2])));
+  const leading = first.getDay();
+  for(let i=0;i<leading;i++) grid.append(el('div',{class:'hijri-day empty','aria-hidden':'true'}));
+  const cursor = new Date(first);
+  for(let i=0;i<30;i++){
+    const p=hijriParts(cursor);
+    if(p.month!==current.month || p.year!==current.year) break;
+    const isToday=cursor.getFullYear()===today.getFullYear() && cursor.getMonth()===today.getMonth() && cursor.getDate()===today.getDate();
+    grid.append(el('div',{class:'hijri-day'+(isToday?' today':''),'aria-label':p.day+' '+monthInfo.en+(isToday?' (today)':'')},String(p.day)));
+    cursor.setDate(cursor.getDate()+1);
+  }
+  while(grid.children.length%7) grid.append(el('div',{class:'hijri-day empty','aria-hidden':'true'}));
+  const dateLine = todayHijri.day+' '+todayMonth.en+' '+todayHijri.year+' AH';
+  const telDate = todayHijri.day+' '+todayMonth.te+' '+todayHijri.year+' హిజ్రీ';
+  const hinDate = todayHijri.day+' '+todayMonth.hi+' '+todayHijri.year+' हिजरी';
+  const gregorian = new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'long',year:'numeric'}).format(today);
+  const monthBar = el('div',{class:'hijri-monthbar'},
+    el('button',{type:'button','aria-label':'Previous Hijri month',onclick:()=>{hijriOffset--;drawHijriCalendar();}},'‹'),
+    el('div',{class:'hijri-monthname'},
+      el('strong',{lang:'ar'},monthInfo.ar),
+      el('span',{},monthInfo.te+' · '+monthInfo.hi+' · '+monthInfo.en+' '+current.year+' AH')),
+    el('button',{type:'button','aria-label':'Next Hijri month',onclick:()=>{hijriOffset++;drawHijriCalendar();}},'›'));
+  $('#hijri-calendar').replaceChildren(
+    el('div',{class:'hijri-head'},
+      el('div',{},
+        el('div',{class:'hijri-kicker'},'Islamic / Hijri calendar · హిజ్రీ క్యాలెండర్ · हिजरी कैलेंडर'),
+        el('div',{class:'hijri-date'},dateLine),
+        el('div',{class:'hijri-greg'},telDate+' · '+hinDate),
+        el('div',{class:'hijri-greg'},'Gregorian: '+gregorian)),
+      el('div',{class:'hijri-greg'},'اليوم · Today')),
+    monthBar,grid,
+    el('p',{class:'hijri-note'},'Dates use the Umm al-Qura calculated calendar. Local moon-sighting announcements may differ by one day. · స్థానిక చంద్రమాస ప్రకటనల ప్రకారం ఒక రోజు తేడా ఉండవచ్చు. · स्थानीय चाँद दिखने के अनुसार एक दिन का अंतर हो सकता है.'));
+}
+
 /* ---------- chrome ---------- */
 function drawNow() {
   const friday = new Date().getDay() === 5;
@@ -547,6 +644,7 @@ function render() {
 
 $('#q').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
 addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS[t] && t !== tab) { tab = t; render(); } });
+drawHijriCalendar();
 drawNow();
 drawNamaz();
 if (namazCoords) fetchNamazTimes();
