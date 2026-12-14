@@ -156,11 +156,14 @@ const el = (tag, attrs = {}, ...kids) => {
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-const LANG = { te: 'తెలుగు', hi: 'हिन्दी', en: 'English' };
-const SCRIPT = { both: 'Both', native: 'తెలుగు / हिन्दी', roman: 'Roman' };
+const LANG = { te: 'తెలుగు', hi: 'हिन्दी', ta: 'தமிழ்', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', en: 'English' };
+const SCRIPT = { both: 'Both', native: 'Native script', roman: 'Roman' };
 const LABEL = {
   te: { m: ['అర్థం', 'Ardham'], w: ['ఎప్పుడు', 'Eppudu'], y: ['ప్రాముఖ్యత', 'Praamukhyatha'] },
   hi: { m: ['अर्थ', 'Matlab'], w: ['कब माँगें', 'Kab maangein'], y: ['अहमियत', 'Ahmiyat'] },
+  ta: { m: ['பொருள்', 'Porul'], w: ['எப்போது', 'Eppodhu'], y: ['முக்கியத்துவம்', 'Mukkiyathuvam'] },
+  kn: { m: ['ಅರ್ಥ', 'Artha'], w: ['ಯಾವಾಗ', 'Yavaga'], y: ['ಮಹತ್ವ', 'Mahattva'] },
+  ml: { m: ['അർത്ഥം', 'Artham'], w: ['എപ്പോൾ', 'Eppol'], y: ['പ്രാധാന്യം', 'Pradhanyam'] },
   en: { m: ['Meaning'], w: ['When to ask'], y: ['Why it matters'] },
 };
 const TABS = { prophets: 'Prophets', daily: 'Daily', zikr: 'Zikr', times: 'Times', saved: 'Saved' };
@@ -253,12 +256,14 @@ function field(lang, key, obj) {
   const [nat, rom] = LABEL[lang][key];
   if (lang === 'en') return el('p', { class: 'field' }, el('b', {}, nat), obj.en);
   const s = prefs.script;
+  const isNew = ['ta','kn','ml'].includes(lang);
+  const native = obj[lang] || obj.en || '';
   return el('p', { class: 'field' },
-    el('b', {}, s === 'roman' ? rom : nat),
-    s !== 'roman' ? el('span', { lang }, obj[lang]) : null,
-    s !== 'native' ? el('span', { class: s === 'both' ? 'r' : '' }, obj[lang + 'R']) : null);
+    el('b', {}, isNew ? nat : (s === 'roman' ? rom : nat)),
+    s !== 'roman' || isNew ? el('span', { lang }, native) : null,
+    !isNew && s !== 'native' && obj[lang + 'R'] ? el('span', { class: s === 'both' ? 'r' : '' }, obj[lang + 'R']) : null);
 }
-const blocks = (it, keys) => prefs.langs.map((l) => el('div', { class: 'lang' }, keys.map((k) => field(l, k, it[k]))));
+const blocks = (it, keys) => prefs.langs.map((l) => el('div', { class: 'lang', lang: l }, keys.map((k) => field(l, k, it[k]))));
 
 function fullVerses(v) {
   const langs = prefs.langs.filter((l) => l !== 'en');
