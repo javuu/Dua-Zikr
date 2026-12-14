@@ -1,4 +1,5 @@
 name: Deploy Dua & Zikr to Cloudflare
+# Keep Cloudflare deployment triggered alongside Pages workflow fixes.
 
 on:
   push:
