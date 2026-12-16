@@ -141,7 +141,6 @@ footer a{color:var(--accent)}
   <p><b>Please check before relying on it.</b> The short meanings, timing notes and Roman spellings were prepared with AI help. Ask a knowledgeable aalim to review them, and learn Arabic pronunciation from a teacher or recitation, since Roman letters cannot show every sound.</p>
   <p>Quran Arabic: <a href="https://tanzil.net">Tanzil Project</a> (CC BY 3.0), words unchanged. Full-verse translations from <a href="https://quranenc.com">QuranEnc.com</a>: Telugu by Abdurrahim ibn Muhammad (v1.0.7), Hindi by Azizul Haq al-Omari (v1.1.5), English by Noor International Center (v1.1.2).</p>
   <p>Hadith references use the common sunnah.com style numbering. "Grading differs" marks narrations that some scholars rate weak. Zikr counts are saved only in this browser and start again each day.</p>
-  <p>Recorded dua recitations: Muhammad Jumah for <a href="https://opendua.org">OpenDua</a>, used under <a href="https://opendua.org/licence/audio">Creative Commons Attribution 4.0 (CC BY 4.0)</a>. Recordings are matched to the corresponding Arabic supplication; additional recordings will be added as verified.</p>
 </footer>
 </div>
 
@@ -296,78 +295,6 @@ function copyBtn(it, box) {
 
 function toggleFavorite(id) { favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id]; save('dz-favorites', favorites); }
 
-const duaAudioSources = {
-  wake: 'https://audio.opendua.org/hisn/v0.0.3/OD-001.mp3',
-  toiletin: 'https://audio.opendua.org/hisn/v0.0.3/OD-010.mp3',
-  toiletout: 'https://audio.opendua.org/hisn/v0.0.3/OD-011.mp3',
-  wudu: 'https://audio.opendua.org/hisn/v0.0.3/OD-012.mp3',
-  afterwudu: 'https://audio.opendua.org/hisn/v0.0.3/OD-013.mp3',
-  leavehome: 'https://audio.opendua.org/hisn/v0.0.3/OD-016.mp3',
-  beforeeat: 'https://audio.opendua.org/hisn/v0.0.3/OD-178-1.mp3',
-  iftar: 'https://audio.opendua.org/hisn/v0.0.3/OD-176.mp3',
-  aftereat: 'https://audio.opendua.org/hisn/v0.0.3/OD-180.mp3'
-};
-let activeDuaAudio = null;
-let activeSpeechId = '';
-let activeSpeechButton = null;
-function stopDuaSpeech() {
-  if (activeDuaAudio) {
-    activeDuaAudio.pause();
-    activeDuaAudio.currentTime = 0;
-    activeDuaAudio = null;
-  }
-  if (activeSpeechButton && activeSpeechButton.isConnected) {
-    activeSpeechButton.textContent = '▶ Listen';
-    activeSpeechButton.setAttribute('aria-label', 'Listen to dua recitation');
-    activeSpeechButton.setAttribute('aria-pressed', 'false');
-  }
-  activeSpeechId = '';
-  activeSpeechButton = null;
-}
-function speakDua(it, button) {
-  const source = duaAudioSources[it.id];
-  if (!source) {
-    button.title = 'A verified recording for this dua is not available yet.';
-    button.setAttribute('aria-label', 'Recording not available for this dua');
-    button.disabled = true;
-    return;
-  }
-  if (activeSpeechId === it.id) { stopDuaSpeech(); return; }
-  stopDuaSpeech();
-  const audio = new Audio();
-  audio.preload = 'auto';
-  audio.src = source;
-  activeDuaAudio = audio;
-  activeSpeechId = it.id;
-  activeSpeechButton = button;
-  button.textContent = '■ Stop';
-  button.title = 'Playing recorded Arabic recitation';
-  button.setAttribute('aria-label', 'Stop dua recitation');
-  button.setAttribute('aria-pressed', 'true');
-  audio.addEventListener('ended', () => {
-    if (activeSpeechId === it.id) stopDuaSpeech();
-  }, {once:true});
-  audio.addEventListener('error', () => {
-    if (activeSpeechId === it.id) {
-      activeDuaAudio = null;
-      activeSpeechId = '';
-      activeSpeechButton = null;
-      button.textContent = '▶ Listen';
-      button.disabled = false;
-      button.title = 'Recording could not be loaded. Tap to retry or check your internet connection.';
-      button.setAttribute('aria-label', 'Retry dua recitation');
-      button.setAttribute('aria-pressed', 'false');
-    }
-  }, {once:true});
-  audio.play().catch(() => {
-    if (activeSpeechId === it.id) {
-      stopDuaSpeech();
-      button.disabled = false;
-      button.title = 'Playback was blocked or the recording could not be loaded. Tap to retry.';
-      button.setAttribute('aria-label', 'Retry dua recitation');
-    }
-  });
-}
 function pronunciationBlock(it) {
   const nativeLangs = prefs.langs.filter((l) => ['ta','kn','ml'].includes(l));
   if (nativeLangs.length) {
@@ -394,7 +321,7 @@ function card(it) {
   return el('article', {},
     el('div', { class: 'head' }, el('h3', {}, it.title), el('span', { class: 'ref' }, it.ref)),
     names.length ? el('div', { class: 'who' }, names.join('  &  ')) : it.set === 'd' ? el('div', { class: 'who' }, it.group) : null,
-    box, fullVerses(it.v), el('div', { class: 'actions' }, copyBtn(it, box), el('button', { type: 'button', class: 'listen-dua', title: duaAudioSources[it.id] ? 'Play recorded Arabic recitation' : 'A verified recording for this dua is not available yet.', 'aria-label': duaAudioSources[it.id] ? 'Listen to recorded dua in Arabic' : 'Recording not available for this dua', 'aria-pressed': 'false', disabled: !duaAudioSources[it.id], onclick: (e) => speakDua(it, e.currentTarget) }, '▶ Listen'), el('button', { type: 'button', 'aria-pressed': String(favorites.includes(it.id)), onclick: () => { toggleFavorite(it.id); render(); } }, favorites.includes(it.id) ? '★ Saved' : '☆ Save')));
+    box, fullVerses(it.v), el('div', { class: 'actions' }, copyBtn(it, box), el('button', { type: 'button', 'aria-pressed': String(favorites.includes(it.id)), onclick: () => { toggleFavorite(it.id); render(); } }, favorites.includes(it.id) ? '★ Saved' : '☆ Save')));
 }
 
 const chip = (label, on, fn, cls) => el('button', { type: 'button', class: cls, 'aria-pressed': String(on), onclick: fn }, label);
