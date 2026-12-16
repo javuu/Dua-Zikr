@@ -745,6 +745,100 @@ function drawHijriCalendar() {
     el('p',{class:'hijri-note'},'Dates use the Umm al-Qura calculated calendar. Local moon-sighting announcements may differ by one day. · స్థానిక చంద్రమాస ప్రకటనల ప్రకారం ఒక రోజు తేడా ఉండవచ్చు. · स्थानीय चाँद दिखने के अनुसार एक दिन का अंतर हो सकता है.'));
 }
 
+
+/* ---------- Qibla compass ---------- */
+let qiblaBearingValue = null;
+let qiblaHeadingValue = null;
+let qiblaOrientationHandler = null;
+function calculateQiblaBearing(lat, lon) {
+  const phi1 = lat * Math.PI / 180;
+  const phi2 = 21.4225 * Math.PI / 180;
+  const deltaLambda = (39.8262 - lon) * Math.PI / 180;
+  const y = Math.sin(deltaLambda) * Math.cos(phi2);
+  const x = Math.cos(phi1) * Math.sin(phi2) -
+    Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function qiblaDirectionName(degrees) {
+  const names = ['North','North-East','East','South-East','South','South-West','West','North-West'];
+  return names[Math.round(degrees / 45) % 8];
+}
+function updateQiblaDisplay() {
+  if (qiblaBearingValue == null) return;
+  const bearing = Math.round(qiblaBearingValue);
+  $('#qibla-bearing').textContent = bearing + '°';
+  $('#qibla-distance').textContent = 'from true north · ' + qiblaDirectionName(bearing);
+  const needle = $('#qibla-needle');
+  if (needle) needle.style.transform = 'rotate(' + (qiblaHeadingValue == null ? bearing : bearing - qiblaHeadingValue) + 'deg)';
+}
+function setQiblaLocation(position) {
+  const lat = position.coords.latitude, lon = position.coords.longitude;
+  qiblaBearingValue = calculateQiblaBearing(lat, lon);
+  save('dz-qibla-coords', {latitude:lat,longitude:lon});
+  updateQiblaDisplay();
+  $('#qibla-status').textContent = 'Your Qibla bearing is ready. Enable the live compass to rotate the pointer with your phone.';
+}
+function qiblaOrientation(event) {
+  let heading = null;
+  if (typeof event.webkitCompassHeading === 'number') heading = event.webkitCompassHeading;
+  else if (typeof event.alpha === 'number') heading = (360 - event.alpha) % 360;
+  if (heading == null || !Number.isFinite(heading)) return;
+  qiblaHeadingValue = heading;
+  updateQiblaDisplay();
+  $('#qibla-status').textContent = 'Live compass is active. Point the arrow towards the top of the phone compass.';
+}
+async function startQiblaCompass() {
+  const button = $('#qibla-start');
+  button.disabled = true;
+  button.textContent = 'Getting location…';
+  try {
+    let coords = namazCoords || load('dz-qibla-coords', null);
+    if (!coords && navigator.geolocation) {
+      const position = await new Promise((resolve,reject) =>
+        navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:300000}));
+      coords = {latitude:position.coords.latitude,longitude:position.coords.longitude};
+    }
+    if (!coords || !Number.isFinite(Number(coords.latitude)) || !Number.isFinite(Number(coords.longitude))) {
+      throw new Error('Location is unavailable. Please allow location access and try again.');
+    }
+    setQiblaLocation({coords:{latitude:Number(coords.latitude),longitude:Number(coords.longitude)}});
+    if (!('DeviceOrientationEvent' in window)) {
+      $('#qibla-status').textContent = 'Compass sensor is not available on this device. Use the bearing shown and turn towards that direction.';
+      button.textContent = 'Compass unavailable · bearing shown';
+      return;
+    }
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const permission = await DeviceOrientationEvent.requestPermission();
+      if (permission !== 'granted') throw new Error('Compass permission was not granted. Your Qibla bearing is still shown below.');
+    }
+    if (qiblaOrientationHandler) {
+      removeEventListener('deviceorientationabsolute',qiblaOrientationHandler);
+      removeEventListener('deviceorientation',qiblaOrientationHandler);
+    }
+    qiblaOrientationHandler = qiblaOrientation;
+    addEventListener('deviceorientationabsolute',qiblaOrientationHandler,true);
+    addEventListener('deviceorientation',qiblaOrientationHandler,true);
+    button.textContent = 'Live compass enabled';
+    $('#qibla-status').textContent = 'Move your phone gently in a figure-eight if the compass needs calibration.';
+    setTimeout(() => {
+      if (qiblaHeadingValue == null) $('#qibla-status').textContent = 'No compass reading detected. Your Qibla bearing is shown; this device/browser may not expose a compass sensor.';
+    },2500);
+  } catch (error) {
+    $('#qibla-status').textContent = error && error.message ? error.message : 'Could not access location or compass. Please check your device permissions.';
+    button.textContent = 'Try Qibla compass again';
+  } finally {
+    if (button.textContent === 'Getting location…') button.textContent = 'Find Qibla direction';
+    button.disabled = false;
+  }
+}
+$('#qibla-start').addEventListener('click',startQiblaCompass);
+{
+  const savedQibla = namazCoords || load('dz-qibla-coords', null);
+  if (savedQibla && Number.isFinite(Number(savedQibla.latitude)) && Number.isFinite(Number(savedQibla.longitude))) {
+    setQiblaLocation({coords:{latitude:Number(savedQibla.latitude),longitude:Number(savedQibla.longitude)}});
+  }
+}
+
 /* ---------- chrome ---------- */
 function drawNow() {
   const friday = new Date().getDay() === 5;
