@@ -294,6 +294,44 @@ function copyBtn(it, box) {
 }
 
 function toggleFavorite(id) { favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id]; save('dz-favorites', favorites); }
+
+let activeSpeechId = '';
+let activeSpeechButton = null;
+function stopDuaSpeech() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (activeSpeechButton && activeSpeechButton.isConnected) {
+    activeSpeechButton.textContent = '▶ Listen';
+    activeSpeechButton.setAttribute('aria-label', 'Listen to dua in Arabic');
+    activeSpeechButton.setAttribute('aria-pressed', 'false');
+  }
+  activeSpeechId = '';
+  activeSpeechButton = null;
+}
+function speakDua(it, button) {
+  if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+    button.textContent = 'Audio unavailable';
+    button.disabled = true;
+    return;
+  }
+  if (activeSpeechId === it.id) { stopDuaSpeech(); return; }
+  stopDuaSpeech();
+  const utterance = new SpeechSynthesisUtterance(it.ar || '');
+  utterance.lang = 'ar-SA';
+  utterance.rate = 0.82;
+  utterance.pitch = 1;
+  const voices = window.speechSynthesis.getVoices();
+  const arabicVoice = voices.find(v => /^ar([_-]|$)/i.test(v.lang)) ||
+    voices.find(v => /arabic/i.test(v.name));
+  if (arabicVoice) utterance.voice = arabicVoice;
+  activeSpeechId = it.id;
+  activeSpeechButton = button;
+  button.textContent = '■ Stop';
+  button.setAttribute('aria-label', 'Stop dua audio');
+  button.setAttribute('aria-pressed', 'true');
+  utterance.onend = () => { if (activeSpeechId === it.id) stopDuaSpeech(); };
+  utterance.onerror = () => { if (activeSpeechId === it.id) stopDuaSpeech(); };
+  window.speechSynthesis.speak(utterance);
+}
 function pronunciationBlock(it) {
   const nativeLangs = prefs.langs.filter((l) => ['ta','kn','ml'].includes(l));
   if (nativeLangs.length) {
@@ -320,7 +358,7 @@ function card(it) {
   return el('article', {},
     el('div', { class: 'head' }, el('h3', {}, it.title), el('span', { class: 'ref' }, it.ref)),
     names.length ? el('div', { class: 'who' }, names.join('  &  ')) : it.set === 'd' ? el('div', { class: 'who' }, it.group) : null,
-    box, fullVerses(it.v), el('div', { class: 'actions' }, copyBtn(it, box), el('button', { type: 'button', 'aria-pressed': String(favorites.includes(it.id)), onclick: () => { toggleFavorite(it.id); render(); } }, favorites.includes(it.id) ? '★ Saved' : '☆ Save')));
+    box, fullVerses(it.v), el('div', { class: 'actions' }, copyBtn(it, box), el('button', { type: 'button', class: 'listen-dua', 'aria-label': 'Listen to dua in Arabic', 'aria-pressed': 'false', onclick: (e) => speakDua(it, e.currentTarget) }, '▶ Listen'), el('button', { type: 'button', 'aria-pressed': String(favorites.includes(it.id)), onclick: () => { toggleFavorite(it.id); render(); } }, favorites.includes(it.id) ? '★ Saved' : '☆ Save')));
 }
 
 const chip = (label, on, fn, cls) => el('button', { type: 'button', class: cls, 'aria-pressed': String(on), onclick: fn }, label);
