@@ -86,7 +86,7 @@ td.n{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .tap.done{background:var(--accent);color:var(--on-accent);border-color:var(--gold)}
 .bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;background:var(--accent)}
-.namaz-card{margin:14px 0 18px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 18px #193b2b07}.namaz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.namaz-head h2{margin:0;color:var(--accent)}.namaz-meta{font-size:.82rem;color:var(--muted);margin:5px 0 10px}.namaz-table th,.namaz-table td{padding:9px 8px}.namaz-table td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:700}.namaz-check{width:20px;height:20px;accent-color:var(--accent)}.namaz-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.namaz-tools select{padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}.namaz-status{font-size:.8rem;color:var(--muted)}.namaz-done{color:var(--accent);font-weight:700}.namaz-row-done{opacity:.72}.namaz-row-done td:first-child{text-decoration:line-through}footer{margin-top:32px;border-top:1px solid var(--line);padding-top:14px;font-size:.84rem;color:var(--muted)}
+.namaz-card{margin:14px 0 18px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 18px #193b2b07}.namaz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.namaz-head h2{margin:0;color:var(--accent)}.namaz-meta{font-size:.82rem;color:var(--muted);margin:5px 0 10px}.namaz-table th,.namaz-table td{padding:9px 8px}.namaz-table td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:700}.namaz-check{width:20px;height:20px;accent-color:var(--accent)}.namaz-table{min-width:760px}.namaz-table th,.namaz-table td{text-align:center;white-space:nowrap}.namaz-table th:first-child,.namaz-table td:first-child{text-align:left;font-weight:700}.namaz-table .rakat-fard,.namaz-legend .legend-fard{background:#ef4444;color:#111}.namaz-table .rakat-muakkadah,.namaz-legend .legend-muakkadah{background:#b8ef55;color:#15220a}.namaz-table .rakat-witr,.namaz-legend .legend-witr{background:#79c8ec;color:#102334}.namaz-table .rakat-total{font-weight:800;color:#176b35}.namaz-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:.75rem;font-weight:700}.namaz-legend span{padding:5px 8px;border-radius:5px}..namaz-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.namaz-tools select{padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}.namaz-status{font-size:.8rem;color:var(--muted)}.namaz-done{color:var(--accent);font-weight:700}.namaz-row-done{opacity:.72}.namaz-row-done td:first-child{text-decoration:line-through}footer{margin-top:32px;border-top:1px solid var(--line);padding-top:14px;font-size:.84rem;color:var(--muted)}
 footer a{color:var(--accent)}
 .app-settings{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
 .app-settings h2{margin:0 0 8px;font-size:1.15rem;color:var(--accent)}
@@ -520,17 +520,17 @@ function viewSearch() {
 
 /* ---------- daily namaz times and tracker ---------- */
 const NAMAZ = ['Fajr','Dhuhr','Asr','Maghrib','Isha'];
-// Rakat guide follows common Hanafi practice; sunnah/nafl counts can vary by school and local teaching.
+// Rakat breakdown follows the user's supplied reference chart; local teaching and fiqh
+// arrangements can differ, so the note below advises users to follow their local imam.
 const NAMAZ_ROWS = [
-  {name:'Fajr',rakats:'2 Sunnah muakkadah + 2 Fard'},
-  {name:'Dhuhr',rakats:'4 Sunnah muakkadah + 4 Fard + 2 Sunnah muakkadah + 2 Nafl'},
-  {name:'Asr',rakats:'4 Sunnah ghair muakkadah + 4 Fard'},
-  {name:'Maghrib',rakats:'3 Fard + 2 Sunnah muakkadah + 2 Nafl'},
-  {name:'Isha',rakats:'4 Sunnah ghair muakkadah + 4 Fard + 2 Sunnah muakkadah + 2 Nafl'},
-  {name:'Witr',rakats:'3 Wajib',time:'After Isha'},
-  {name:'Jummah',rakats:'4 Sunnah before + 2 Fard with Imam + 4 Sunnah after + 2 Sunnah + 2 Nafl',time:'Friday'}
+  {name:'Fajr',parts:[2,2,0,0,0,0],total:4},
+  {name:'Dhuhr',parts:[4,4,2,2,0,0],total:12},
+  {name:'Asr',parts:[4,4,0,0,0,0],total:8},
+  {name:'Maghrib',parts:[0,3,2,2,0,0],total:7},
+  {name:'Isha',parts:[4,4,2,2,3,2],total:17},
+  {name:'Jummah',parts:[4,2,'4+2',2,0,0],total:14,time:'Friday'}
 ];
-const PRAYER_LABELS = {Fajr:'Fajr',Dhuhr:'Dhuhr',Asr:'Asr',Maghrib:'Maghrib',Isha:'Isha',Witr:'Witr',Jummah:'Jummah'};
+const PRAYER_LABELS = {Fajr:'Fajr',Dhuhr:'Dhuhr',Asr:'Asr',Maghrib:'Maghrib',Isha:'Isha',Jummah:'Jummah'};
 let namazMethod = Number(load('dz-namaz-method', 1));
 let namazCoords = load('dz-namaz-coords', null);
 let namazTimes = null;
@@ -552,21 +552,33 @@ function renderNamazTable() {
   const completed = NAMAZ_ROWS.filter(n => state.done[n.name]).length;
   const rows = NAMAZ_ROWS.map(item => {
     const n = item.name;
-    const tr = el('tr', {class: state.done[n] ? 'namaz-row-done' : ''},
-      el('td', {}, PRAYER_LABELS[n]),
-      el('td', {}, item.rakats),
-      el('td', {}, item.time || (namazTimes ? prayerTimeValue(namazTimes[n]) : '—')),
-      el('td', {}, el('input', {type:'checkbox',class:'namaz-check','aria-label':'Mark '+n+' as prayed',checked:!!state.done[n],onchange:(e)=>setNamazDone(n,e.target.checked)})));
-    return tr;
+    const cells = item.parts.map((value, index) => {
+      const shown = value === 0 ? '—' : value;
+      const cls = index === 1 ? 'rakat-fard' : index === 4 ? 'rakat-witr' :
+        ((index === 0 && (n === 'Fajr' || n === 'Dhuhr' || n === 'Jummah')) ||
+         (index === 2 && ['Dhuhr','Maghrib','Isha','Jummah'].includes(n))) ? 'rakat-muakkadah' : '';
+      return el('td',{class:cls},shown);
+    });
+    return el('tr',{class:state.done[n]?'namaz-row-done':''},
+      el('td',{},PRAYER_LABELS[n]), ...cells,
+      el('td',{class:'rakat-total'},item.total),
+      el('td',{},item.time || (namazTimes ? prayerTimeValue(namazTimes[n]) : '—')),
+      el('td',{},el('input',{type:'checkbox',class:'namaz-check','aria-label':'Mark '+n+' as prayed',checked:!!state.done[n],onchange:(e)=>setNamazDone(n,e.target.checked)}))
+    );
   });
   const status = namazLoading ? 'Loading prayer times…' : namazTimes ? 'Prayer times are calculated for your selected location. Verify with your local mosque.' : 'Allow location access to calculate today’s local prayer times.';
   const locationText = namazCoords ? 'Location enabled' : 'Location not set';
   return el('section',{class:'namaz-card'},
-    el('div',{class:'namaz-head'},el('h2',{},'Today’s Namaz'),el('span',{class:'namaz-done'},completed+'/7 prayed')),
+    el('div',{class:'namaz-head'},el('h2',{},'Today’s Namaz'),el('span',{class:'namaz-done'},completed+'/'+NAMAZ_ROWS.length+' prayed')),
     el('p',{class:'namaz-meta'},new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · '+locationText),
     el('div',{class:'table'},el('table',{class:'namaz-table'},
-      el('thead',{},el('tr',{},el('th',{},'Prayer'),el('th',{},'Rakat breakdown'),el('th',{},'Local time'),el('th',{},'Prayed'))),
+      el('thead',{},el('tr',{},
+        el('th',{},'Prayer'),el('th',{},'Sunnat'),el('th',{},'Farz'),el('th',{},'Sunnat'),
+        el('th',{},'Nafl'),el('th',{},'Witr'),el('th',{},'Nafl'),el('th',{},'Total Rakats'),
+        el('th',{},'Local time'),el('th',{},'Prayed'))),
       el('tbody',{},rows))),
+    el('div',{class:'namaz-legend'},
+      el('span',{class:'legend-fard'},'Farz'),el('span',{class:'legend-muakkadah'},'Sunnat Muakkadah'),el('span',{class:'legend-witr'},'Wajib Witr')),
     el('div',{class:'namaz-tools'},
       el('button',{type:'button',onclick:()=>requestNamazLocation()},namazCoords?'Refresh location & times':'Use my location'),
       el('label',{},'Calculation method ',el('select',{value:String(namazMethod),onchange:(e)=>{namazMethod=Number(e.target.value);save('dz-namaz-method',namazMethod);fetchNamazTimes();}},
@@ -576,7 +588,7 @@ function renderNamazTable() {
         el('option',{value:'4'},'Umm al-Qura'))),
       el('button',{type:'button',onclick:()=>{const s=namazProgress();s.done={};save('dz-namaz-checks',s);drawNamaz();}},'Reset today')),
     el('p',{class:'namaz-status',role:'status'},status),
-    el('p',{class:'namaz-status'},'Rakat guide shown follows a commonly used South Asian arrangement. Sunnah and Nafl counts, and Witr rulings, can differ by school and local teaching. Jummah is the Friday congregational prayer and replaces Dhuhr for those who attend it; follow your local imam for the khutbah and prayer arrangement.'),
+    el('p',{class:'namaz-status'},'Rakat counts follow the supplied reference chart. Sunnah, Nafl and Witr arrangements can differ by madhhab and local teaching. Jummah is the Friday congregational prayer and replaces Dhuhr for those who attend it; follow your local imam for the khutbah and prayer arrangement. Witr is included in the Isha total shown.'),
     el('p',{class:'namaz-status'},'The tracker is saved on this device. Prayer times are estimates; follow your mosque’s timetable where it differs.'));
 }
 function drawNamaz() {
