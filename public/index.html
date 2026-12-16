@@ -298,6 +298,7 @@ function toggleFavorite(id) { favorites = favorites.includes(id) ? favorites.fil
 
 const duaAudioSources = {
   wake: 'https://audio.opendua.org/hisn/v0.0.3/OD-001.mp3',
+  toiletin: 'https://audio.opendua.org/hisn/v0.0.3/OD-010.mp3',
   toiletout: 'https://audio.opendua.org/hisn/v0.0.3/OD-011.mp3',
   wudu: 'https://audio.opendua.org/hisn/v0.0.3/OD-012.mp3',
   afterwudu: 'https://audio.opendua.org/hisn/v0.0.3/OD-013.mp3',
@@ -333,30 +334,37 @@ function speakDua(it, button) {
   }
   if (activeSpeechId === it.id) { stopDuaSpeech(); return; }
   stopDuaSpeech();
-  const audio = new Audio(source);
-  audio.preload = 'none';
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.src = source;
   activeDuaAudio = audio;
   activeSpeechId = it.id;
   activeSpeechButton = button;
   button.textContent = '■ Stop';
+  button.title = 'Playing recorded Arabic recitation';
   button.setAttribute('aria-label', 'Stop dua recitation');
   button.setAttribute('aria-pressed', 'true');
-  audio.addEventListener('ended', () => { if (activeSpeechId === it.id) stopDuaSpeech(); }, {once:true});
+  audio.addEventListener('ended', () => {
+    if (activeSpeechId === it.id) stopDuaSpeech();
+  }, {once:true});
   audio.addEventListener('error', () => {
     if (activeSpeechId === it.id) {
-      button.textContent = 'Audio unavailable';
-      button.disabled = true;
-      button.title = 'The recording could not be loaded. Please check your connection.';
       activeDuaAudio = null;
       activeSpeechId = '';
       activeSpeechButton = null;
+      button.textContent = '▶ Listen';
+      button.disabled = false;
+      button.title = 'Recording could not be loaded. Tap to retry or check your internet connection.';
+      button.setAttribute('aria-label', 'Retry dua recitation');
       button.setAttribute('aria-pressed', 'false');
     }
   }, {once:true});
   audio.play().catch(() => {
     if (activeSpeechId === it.id) {
       stopDuaSpeech();
-      button.title = 'Could not play the recording. Please try again.';
+      button.disabled = false;
+      button.title = 'Playback was blocked or the recording could not be loaded. Tap to retry.';
+      button.setAttribute('aria-label', 'Retry dua recitation');
     }
   });
 }
