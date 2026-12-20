@@ -1,9 +1,11 @@
-const CACHE_NAME = "dua-zikr-v32";
+const CACHE_NAME = "dua-zikr-v33";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icons/icon.svg"
+  "./icons/icon.svg",
+  "./companion.js",
+  "./companion.css"
 ];
 
 self.addEventListener("install", (event) => {
