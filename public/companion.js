@@ -49,7 +49,7 @@
     root.append(buildHistory(t));
     root.append(buildSalahTracker(t,lang));
     root.append(buildZikrGoals(t));
-    root.append(buildPersonalDuas(lang));
+
     const grid=document.createElement("div");grid.className="companion-grid";
     sections.forEach((s,i)=>{
       const card=document.createElement("article");card.className="companion-card";
@@ -98,48 +98,6 @@
       panel.scrollIntoView({behavior:"smooth",block:"start"});
     });
     return root;
-  }
-  const PERSONAL_DUA_LANG={
-    en:{title:"My Personal Duas",sub:"Save duas that matter to you. Your collection stays on this device.",name:"Title",arabic:"Arabic text (optional)",meaning:"Meaning or translation",category:"Category",add:"Save dua",empty:"Your personal dua collection is empty.",remove:"Remove",confirm:"Remove this dua from your collection?",categories:["General","Morning & evening","Family","Forgiveness","Gratitude","Other"],saved:"Saved locally"},
-    te:{title:"నా వ్యక్తిగత దుఆలు",sub:"మీకు ముఖ్యమైన దుఆలను భద్రపరచండి. ఇవి ఈ పరికరంలోనే ఉంటాయి.",name:"పేరు",arabic:"అరబిక్ పాఠ్యం (ఐచ్ఛికం)",meaning:"అర్థం లేదా అనువాదం",category:"వర్గం",add:"దుఆను భద్రపరచండి",empty:"మీ వ్యక్తిగత దుఆల జాబితా ఖాళీగా ఉంది.",remove:"తొలగించండి",confirm:"ఈ దుఆను తొలగించాలా?",categories:["సాధారణం","ఉదయం మరియు సాయంత్రం","కుటుంబం","క్షమాపణ","కృతజ్ఞత","ఇతర"],saved:"ఈ పరికరంలో భద్రపరచబడింది"},
-    hi:{title:"मेरी निजी दुआएँ",sub:"अपनी महत्वपूर्ण दुआएँ सहेजें। आपका संग्रह इसी डिवाइस पर रहेगा।",name:"शीर्षक",arabic:"अरबी पाठ (वैकल्पिक)",meaning:"अर्थ या अनुवाद",category:"श्रेणी",add:"दुआ सहेजें",empty:"आपका निजी दुआ संग्रह खाली है।",remove:"हटाएँ",confirm:"क्या इस दुआ को हटाना है?",categories:["सामान्य","सुबह और शाम","परिवार","क्षमा","कृतज्ञता","अन्य"],saved:"इस डिवाइस पर सुरक्षित"},
-    ta:{title:"எனது தனிப்பட்ட துஆக்கள்",sub:"உங்களுக்கு முக்கியமான துஆக்களைச் சேமிக்கவும். உங்கள் தொகுப்பு இந்தச் சாதனத்தில் மட்டுமே இருக்கும்.",name:"தலைப்பு",arabic:"அரபு உரை (விருப்பம்)",meaning:"பொருள் அல்லது மொழிபெயர்ப்பு",category:"வகை",add:"துஆவைச் சேமி",empty:"தனிப்பட்ட துஆ தொகுப்பு காலியாக உள்ளது.",remove:"நீக்கு",confirm:"இந்த துஆவை நீக்கவா?",categories:["பொது","காலை மற்றும் மாலை","குடும்பம்","மன்னிப்பு","நன்றியுணர்வு","மற்றவை"],saved:"இந்தச் சாதனத்தில் சேமிக்கப்பட்டது"},
-    kn:{title:"ನನ್ನ ವೈಯಕ್ತಿಕ ದುಆಗಳು",sub:"ನಿಮಗೆ ಮುಖ್ಯವಾದ ದುಆಗಳನ್ನು ಉಳಿಸಿ. ನಿಮ್ಮ ಸಂಗ್ರಹ ಈ ಸಾಧನದಲ್ಲೇ ಇರುತ್ತದೆ.",name:"ಶೀರ್ಷಿಕೆ",arabic:"ಅರೇಬಿಕ್ ಪಠ್ಯ (ಐಚ್ಛಿಕ)",meaning:"ಅರ್ಥ ಅಥವಾ ಅನುವಾದ",category:"ವರ್ಗ",add:"ದುಆ ಉಳಿಸಿ",empty:"ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ದುಆ ಸಂಗ್ರಹ ಖಾಲಿಯಾಗಿದೆ.",remove:"ತೆಗೆದುಹಾಕಿ",confirm:"ಈ ದುಆವನ್ನು ತೆಗೆದುಹಾಕಬೇಕೇ?",categories:["ಸಾಮಾನ್ಯ","ಬೆಳಗ್ಗೆ ಮತ್ತು ಸಂಜೆ","ಕುಟುಂಬ","ಕ್ಷಮೆ","ಕೃತಜ್ಞತೆ","ಇತರೆ"],saved:"ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ"},
-    ml:{title:"എന്റെ വ്യക്തിഗത ദുആകൾ",sub:"പ്രധാനപ്പെട്ട ദുആകൾ സൂക്ഷിക്കുക. നിങ്ങളുടെ ശേഖരം ഈ ഉപകരണത്തിൽ മാത്രം തുടരും.",name:"തലക്കെട്ട്",arabic:"അറബി വാചകം (ഐച്ഛികം)",meaning:"അർത്ഥം അല്ലെങ്കിൽ വിവർത്തനം",category:"വിഭാഗം",add:"ദുആ സൂക്ഷിക്കുക",empty:"വ്യക്തിഗത ദുആ ശേഖരം ശൂന്യമാണ്.",remove:"നീക്കം ചെയ്യുക",confirm:"ഈ ദുആ നീക്കം ചെയ്യണോ?",categories:["പൊതുവായത്","രാവിലെയും വൈകുന്നേരവും","കുടുംബം","പാപമോചനം","നന്ദി","മറ്റുള്ളവ"],saved:"ഈ ഉപകരണത്തിൽ സൂക്ഷിച്ചു"}
-  };
-  function buildPersonalDuas(lang){
-    const l=PERSONAL_DUA_LANG[lang]||PERSONAL_DUA_LANG.en,box=document.createElement("section");box.className="companion-personal-duas";
-    const head=document.createElement("div");head.className="companion-personal-head";
-    const title=document.createElement("h3");title.textContent="🤲 "+l.title;
-    const sub=document.createElement("p");sub.textContent=l.sub;head.append(title,sub);box.append(head);
-    const form=document.createElement("form");form.className="companion-dua-form";
-    const field=(label,tag,placeholder)=>{const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement(tag);if(tag==="textarea"){input.rows=tag==="textarea"?3:1;}input.placeholder=placeholder||"";wrap.append(input);form.append(wrap);return input;};
-    const name=field(l.name,"input"),arabic=field(l.arabic,"textarea"),meaning=field(l.meaning,"textarea");
-    const categoryLabel=document.createElement("label");categoryLabel.textContent=l.category;
-    const category=document.createElement("select");l.categories.forEach((v,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=v;category.append(o)});categoryLabel.append(category);form.append(categoryLabel);
-    const submit=document.createElement("button");submit.type="submit";submit.className="companion-dua-save";submit.textContent=l.add;form.append(submit);box.append(form);
-    const status=document.createElement("p");status.className="companion-dua-private";status.textContent="🔒 "+l.saved;box.append(status);
-    const list=document.createElement("div");list.className="companion-dua-list";box.append(list);
-    function renderList(){
-      const entries=read("personal-duas");list.replaceChildren();
-      if(!entries.length){const empty=document.createElement("p");empty.className="companion-dua-empty";empty.textContent=l.empty;list.append(empty);return;}
-      entries.slice().reverse().forEach(entry=>{
-        const card=document.createElement("article");card.className="companion-dua-card";
-        const top=document.createElement("div");top.className="companion-dua-cardhead";
-        const h=document.createElement("h4");h.textContent=entry.name;const tag=document.createElement("span");tag.textContent=l.categories[entry.category]||l.categories[5];top.append(h,tag);card.append(top);
-        if(entry.arabic){const a=document.createElement("p");a.className="companion-dua-arabic";a.lang="ar";a.dir="rtl";a.textContent=entry.arabic;card.append(a);}
-        if(entry.meaning){const m=document.createElement("p");m.className="companion-dua-meaning";m.textContent=entry.meaning;card.append(m);}
-        const remove=document.createElement("button");remove.type="button";remove.className="companion-dua-remove";remove.textContent=l.remove;
-        remove.addEventListener("click",()=>{if(!window.confirm(l.confirm))return;write("personal-duas",read("personal-duas").filter(x=>x.id!==entry.id));renderList();});card.append(remove);list.append(card);
-      });
-    }
-    form.addEventListener("submit",event=>{
-      event.preventDefault();const titleValue=name.value.trim(),arabicValue=arabic.value.trim(),meaningValue=meaning.value.trim();
-      if(!titleValue||(!arabicValue&&!meaningValue)){name.focus();return;}
-      const entries=read("personal-duas");entries.push({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),name:titleValue,arabic:arabicValue,meaning:meaningValue,category:Number(category.value)||0,createdAt:new Date().toISOString()});
-      write("personal-duas",entries);form.reset();renderList();
-    });
-    renderList();return box;
   }
   function buildZikrGoals(t){
     const box=document.createElement("section");box.className="companion-zikr";

@@ -62,15 +62,3 @@
 .companion-salah-day.has-progress{background:#fff6df;border-color:#e8d08b}.companion-salah-day.is-full{background:#dff3e5;border-color:#83c39a;color:#075b41}
 .companion-salah-day.is-today{outline:2px solid #08704f;outline-offset:1px}.companion-salah-blank{min-height:43px}.companion-salah-month-summary{font-size:.8rem;color:#52665c;margin:10px 0 0}
 @media(max-width:430px){.companion-salah{padding:12px}.companion-salah-prayers{gap:4px}.companion-salah-prayer{font-size:.72rem;min-height:68px}.companion-salah-calhead button{font-size:.65rem;padding:6px 5px}.companion-salah-day{min-height:39px}}
-
-/* Private personal dua collection */
-.companion-personal-duas{margin:16px 0;padding:17px;border:1px solid #d9e8de;border-radius:19px;background:#fff;box-shadow:0 5px 18px #123b250b}
-.companion-personal-head h3{margin:0 0 6px;color:#075b41}.companion-personal-head p,.companion-dua-private{margin:0 0 12px;color:#627268;font-size:.84rem;line-height:1.5}
-.companion-dua-form{display:grid;gap:10px}.companion-dua-form label{display:grid;gap:5px;font-size:.82rem;font-weight:650;color:#40564a}
-.companion-dua-form input,.companion-dua-form textarea,.companion-dua-form select{box-sizing:border-box;width:100%;padding:10px 11px;border:1px solid #cbd9ce;border-radius:10px;background:#fff;color:#18352b;font:inherit;font-weight:400}
-.companion-dua-save,.companion-dua-remove{border:0;border-radius:10px;padding:10px 13px;background:#08704f;color:#fff;font-weight:650;justify-self:start}
-.companion-dua-private{margin:10px 0}.companion-dua-list{display:grid;gap:10px}.companion-dua-empty{padding:12px;border-radius:11px;background:#f5faf6;color:#627268;font-size:.86rem}
-.companion-dua-card{padding:13px;border:1px solid #e1eae3;border-radius:13px;background:#fbfdfb;min-width:0}
-.companion-dua-cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.companion-dua-cardhead h4{margin:0;color:#174c38}.companion-dua-cardhead span{font-size:.72rem;color:#64746a;background:#edf4ef;padding:4px 7px;border-radius:20px}
-.companion-dua-arabic{font-size:1.35rem;line-height:2;text-align:right;color:#174c38;overflow-wrap:anywhere}.companion-dua-meaning{white-space:pre-wrap;line-height:1.6;color:#43574b;font-size:.9rem}
-.companion-dua-remove{background:#f0f3f0;color:#52665c;font-size:.78rem;padding:7px 10px}
