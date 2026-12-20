@@ -1,4 +1,4 @@
-const CACHE_NAME = "dua-zikr-v39";
+const CACHE_NAME = "dua-zikr-v40";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -51,25 +51,39 @@ self.addEventListener("fetch", (event) => {
   }
   if (url.origin !== self.location.origin) return;
 
+  if (request.mode === "navigate") {
+    // Open the installed app from cache immediately; refresh it in the background.
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request) || await cache.match("./index.html");
+      const refresh = fetch(request).then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          cache.put(request, copy);
+          cache.put("./index.html", copy.clone());
+        }
+        return response;
+      });
+      if (cached) {
+        event.waitUntil(refresh.catch(() => {}));
+        return cached;
+      }
+      try { return await refresh; }
+      catch { return new Response("Offline", { status: 503, statusText: "Offline" }); }
+    })());
+    return;
+  }
+
   event.respondWith(
-    (request.mode === "navigate"
-      ? fetch(request).then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
-          }
-          return response;
-        }).catch(() => caches.match("./index.html"))
-      : caches.match(request).then((cached) => {
-          if (cached) return cached;
-          return fetch(request).then((response) => {
-            if (response && response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          }).catch(() => new Response("Offline", { status: 503, statusText: "Offline" }));
-        })
-    )
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request).then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      }).catch(() => new Response("Offline", { status: 503, statusText: "Offline" }));
+    })
   );
 });
