@@ -460,7 +460,7 @@ function seerahLanguageBlock(lang,c,compact=false){
     content.push(el('h4',{},'Lessons to practise'));
     content.push(el('ul',{},...c.lessons.map(x=>el('li',{},x))));
   }
-  return el('div',{class:'lang seerah-language-content',lang},...content);
+  return el('div',{class:'lang seerah-language-content',lang,dir:lang==='ur'?'rtl':'auto'},...content);
 }
 function viewSeerah(){
   const chapters=window.SEERAH_DATA||[];
@@ -768,7 +768,7 @@ async function transliterateVisiblePronunciations() {
     }
   }
 }
-const TRANSLATE_LANGS = ['te','hi','ta','kn','ml'];
+const TRANSLATE_LANGS = ['te','ur','hi','ta','kn','ml'];
 let translationCache = load('dz-translation-cache-v1', {});
 let translationQueue = [];
 let translationRunning = false;

@@ -1,4 +1,4 @@
-const ALLOWED_LANGS = new Set(["te", "hi", "ta", "kn", "ml"]);
+const ALLOWED_LANGS = new Set(["te", "ur", "hi", "ta", "kn", "ml"]);
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",

@@ -1,10 +1,11 @@
-const CACHE_NAME = "dua-zikr-v38";
+const CACHE_NAME = "dua-zikr-v39";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./companion.js",
+  "./seerah.js",
   "./companion.css",
   "./quran.js",
   "./hadith.js",

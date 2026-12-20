@@ -23,6 +23,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate JavaScript and mirrored assets
+        run: |
+          node --check companion.js
+          node --check seerah.js
+          node --check quran.js
+          node --check hadith.js
+          node --check sw.js
+          cmp index.html public/index.html
+          cmp companion.js public/companion.js
+          cmp companion.css public/companion.css
+          cmp seerah.js public/seerah.js
+          cmp quran.js public/quran.js
+          cmp quran.css public/quran.css
+          cmp hadith.js public/hadith.js
+          cmp sw.js public/sw.js
+
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
