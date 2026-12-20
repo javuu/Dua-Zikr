@@ -8,6 +8,14 @@
     kn:{title:"ಇಸ್ಲಾಮಿಕ್ ಸಹಚರ",sub:"ಎಲ್ಲರಿಗೂ ಉಚಿತ ಇಬಾದತ್ ಮತ್ತು ಇಸ್ಲಾಮಿಕ್ ಜ್ಞಾನ ವೇದಿಕೆ.",daily:"ದೈನಂದಿನ ಸುನ್ನತ್",planner:"ಇಬಾದತ್ ಯೋಜನೆ",salah:"ನಮಾಝ್ ಕಲಿಯಿರಿ",quran:"ಕುರ್‌ಆನ್ ಕೇಂದ್ರ",hadith:"ಹದೀಸ್ ಗ್ರಂಥಾಲಯ",names:"ಅಲ್ಲಾಹನ 99 ನಾಮಗಳು",knowledge:"ಇಸ್ಲಾಮಿಕ್ ಜ್ಞಾನ",stories:"ಪ್ರವಾದಿಗಳು ಮತ್ತು ಸಹಾಬಾಗಳು",quiz:"ಜ್ಞಾನ ರಸಪ್ರಶ್ನೆ",ramadan:"ರಮಝಾನ್ ಸಹಚರ",hajj:"ಹಜ್ ಮತ್ತು ಉಮ್ರಾ",family:"ಕುಟುಂಬ ಕಲಿಕೆ",community:"ಸಮುದಾಯ ಸೇವೆಗಳು",saved:"ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ",open:"ತೆರೆಯಿರಿ",reset:"ಇಂದಿನದನ್ನು ಮರುಹೊಂದಿಸಿ",source:"ಮೂಲ ಉಲ್ಲೇಖಗಳು",review:"ಸೂಚನೆ: ವಿವರವಾದ ಧಾರ್ಮಿಕ ತೀರ್ಪುಗಳು ಮತ್ತು ಅನುವಾದಗಳನ್ನು ಅರ್ಹ ವಿದ್ವಾಂಸರಿಂದ ಪರಿಶೀಲಿಸಿ.",noaccount:"ಖಾತೆ ಅಥವಾ ಕ್ಲೌಡ್ ಸಿಂಕ್ ಇಲ್ಲ. ನಿಮ್ಮ ಮಾಹಿತಿ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಇರುತ್ತದೆ.",historyTitle:"ಕಳೆದ 7 ದಿನಗಳು",activeDays:"ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ ಸಕ್ರಿಯ ದಿನಗಳು",zikrTitle:"ದೈನಂದಿನ ಝಿಕ್ರ್ ಗುರಿಗಳು",zikrSub:"ಗುರಿ ಹೊಂದಿಸಿ ಝಿಕ್ರ್ ಎಣಿಸಿ",zikrTarget:"ಗುರಿ",zikrCount:"ಎಣಿಕೆ",zikrAdd:"ಒಂದನ್ನು ಸೇರಿಸಿ",zikrReset:"ಇಂದಿನದನ್ನು ಮರುಹೊಂದಿಸಿ",zikrDone:"ಪೂರ್ಣಗೊಂಡಿದೆ"},
     ml:{title:"ഇസ്ലാമിക സഹായി",sub:"എല്ലാവർക്കും സൗജന്യമായ ആരാധനയും വിജ്ഞാന വേദിയും.",daily:"ദൈനംദിന സുന്നത്ത്",planner:"ഇബാദത്ത് പദ്ധതി",salah:"നമസ്കാരം പഠിക്കാം",quran:"ഖുർആൻ കേന്ദ്രം",hadith:"ഹദീസ് ലൈബ്രറി",names:"അല്ലാഹുവിന്റെ 99 നാമങ്ങൾ",knowledge:"ഇസ്ലാമിക വിജ്ഞാനം",stories:"പ്രവാചകരും സ്വഹാബികളും",quiz:"വിജ്ഞാന ക്വിസ്",ramadan:"റമദാൻ സഹായി",hajj:"ഹജ്ജും ഉംറയും",family:"കുടുംബ പഠനം",community:"സാമൂഹിക സേവനങ്ങൾ",saved:"ഈ ഉപകരണത്തിൽ സൂക്ഷിച്ചു",open:"തുറക്കുക",reset:"ഇന്നത്തേത് പുനഃസജ്ജമാക്കുക",source:"അവലംബങ്ങൾ",review:"കുറിപ്പ്: വിശദമായ മതവിധികളും വിവർത്തനങ്ങളും യോഗ്യനായ പണ്ഡിതനോട് പരിശോധിക്കുക.",noaccount:"അക്കൗണ്ടോ ക്ലൗഡ് സമന്വയമോ ഇല്ല. നിങ്ങളുടെ വിവരങ്ങൾ ഈ ബ്രൗസറിൽ മാത്രം."}
   };
+  const SALAH_LANG={
+    en:{title:"Salah Completion Tracker",sub:"Privately record the five daily prayers. A checkmark is your personal reminder, not a judgement.",prayers:["Fajr","Dhuhr","Asr","Maghrib","Isha"],today:"Today's prayers",month:"Monthly worship calendar",completed:"completed",fullDays:"Full-prayer days",prev:"Previous month",next:"Next month",reset:"Clear this day",confirm:"Clear all prayer marks for this day?",none:"No prayers marked yet",legend:"Prayer completed"},
+    te:{title:"నమాజ్ పూర్తి ట్రాకర్",sub:"ఐదు రోజువారీ నమాజ్‌లను వ్యక్తిగతంగా నమోదు చేసుకోండి.",prayers:["ఫజ్ర్","దుహర్","అసర్","మగ్రిబ్","ఇషా"],today:"ఈరోజు నమాజ్‌లు",month:"నెలవారీ ఇబాదత్ క్యాలెండర్",completed:"పూర్తయ్యాయి",fullDays:"ఐదు నమాజ్‌లు పూర్తైన రోజులు",prev:"గత నెల",next:"తదుపరి నెల",reset:"ఈ రోజు గుర్తులను తొలగించండి",confirm:"ఈ రోజు నమాజ్ గుర్తులన్నీ తొలగించాలా?",none:"ఇంకా నమాజ్‌లు గుర్తించలేదు",legend:"నమాజ్ పూర్తయింది"},
+    hi:{title:"नमाज़ पूर्णता ट्रैकर",sub:"पाँचों दैनिक नमाज़ को निजी रूप से दर्ज करें।",prayers:["फ़ज्र","ज़ुहर","अस्र","मग़रिब","इशा"],today:"आज की नमाज़",month:"मासिक इबादत कैलेंडर",completed:"पूरी",fullDays:"पाँचों नमाज़ वाले दिन",prev:"पिछला महीना",next:"अगला महीना",reset:"आज के निशान हटाएँ",confirm:"क्या आज के सभी नमाज़ निशान हटाएँ?",none:"अभी कोई नमाज़ दर्ज नहीं",legend:"नमाज़ पूरी"},
+    ta:{title:"தொழுகை நிறைவு கண்காணிப்பு",sub:"ஐந்து தினசரி தொழுகைகளையும் தனிப்பட்ட முறையில் பதிவு செய்யுங்கள்.",prayers:["ஃபஜ்ர்","துஹ்ர்","அஸ்ர்","மஃரிப்","இஷா"],today:"இன்றைய தொழுகைகள்",month:"மாதாந்திர வழிபாட்டு நாட்காட்டி",completed:"முடிந்தது",fullDays:"ஐந்து தொழுகைகளும் முடிந்த நாட்கள்",prev:"முந்தைய மாதம்",next:"அடுத்த மாதம்",reset:"இன்றைய குறிகளை அழி",confirm:"இன்றைய எல்லா தொழுகைக் குறிகளையும் அழிக்கவா?",none:"இன்னும் தொழுகைகள் குறிக்கப்படவில்லை",legend:"தொழுகை முடிந்தது"},
+    kn:{title:"ನಮಾಝ್ ಪೂರ್ಣಗೊಳಿಸುವ ಟ್ರ್ಯಾಕರ್",sub:"ಐದು ದೈನಂದಿನ ನಮಾಝ್‌ಗಳನ್ನು ಖಾಸಗಿಯಾಗಿ ದಾಖಲಿಸಿ.",prayers:["ಫಜ್ರ್","ದುಹರ್","ಅಸರ್","ಮಗ್ರಿಬ್","ಇಶಾ"],today:"ಇಂದಿನ ನಮಾಝ್‌ಗಳು",month:"ಮಾಸಿಕ ಇಬಾದತ್ ಕ್ಯಾಲೆಂಡರ್",completed:"ಪೂರ್ಣ",fullDays:"ಐದು ನಮಾಝ್ ಪೂರ್ಣಗೊಂಡ ದಿನಗಳು",prev:"ಹಿಂದಿನ ತಿಂಗಳು",next:"ಮುಂದಿನ ತಿಂಗಳು",reset:"ಇಂದಿನ ಗುರುತುಗಳನ್ನು ಅಳಿಸಿ",confirm:"ಇಂದಿನ ಎಲ್ಲಾ ನಮಾಝ್ ಗುರುತುಗಳನ್ನು ಅಳಿಸಬೇಕೇ?",none:"ಇನ್ನೂ ನಮಾಝ್ ಗುರುತಿಸಿಲ್ಲ",legend:"ನಮಾಝ್ ಪೂರ್ಣ"},
+    ml:{title:"നമസ്കാര പൂർത്തീകരണ ട്രാക്കർ",sub:"അഞ്ച് ദിവസേനയുള്ള നമസ്കാരങ്ങൾ സ്വകാര്യമായി രേഖപ്പെടുത്തുക.",prayers:["ഫജർ","ദുഹർ","അസർ","മഗ്‌രിബ്","ഇഷാ"],today:"ഇന്നത്തെ നമസ്കാരങ്ങൾ",month:"മാസാന്ത്യ ഇബാദത്ത് കലണ്ടർ",completed:"പൂർത്തിയായി",fullDays:"അഞ്ച് നമസ്കാരങ്ങളും പൂർത്തിയായ ദിവസങ്ങൾ",prev:"കഴിഞ്ഞ മാസം",next:"അടുത്ത മാസം",reset:"ഇന്നത്തെ അടയാളങ്ങൾ മായ്ക്കുക",confirm:"ഇന്നത്തെ എല്ലാ നമസ്കാര അടയാളങ്ങളും മായ്ക്കണോ?",none:"ഇതുവരെ നമസ്കാരം അടയാളപ്പെടുത്തിയിട്ടില്ല",legend:"നമസ്കാരം പൂർത്തിയായി"}
+  };
   const sections=[
     ["daily","☀️","Daily worship","A gentle daily checklist inspired by established Sunnah practices. Tick only what you personally complete.",["Pray the five obligatory prayers","Morning adhkar","Evening adhkar","Read or listen to Quran","Make istighfar and send salawat","Be kind to family and neighbours"]],
     ["planner","🗓️","Personal Ibadah Planner","Set a realistic personal intention for today. Entries are stored only on this device.",["Fajr on time","Quran reading","Daily adhkar","Learn one Islamic topic","Charity or helpful act","Review and gratitude"]],
@@ -39,6 +47,7 @@
     progress.innerHTML="<strong>"+done+" / "+all+"</strong><span>"+esc(t.done)+" · "+esc(t.saved)+"</span><div class='companion-bar'><i style='width:"+Math.round(done/all*100)+"%'></i></div>";
     root.append(progress);
     root.append(buildHistory(t));
+    root.append(buildSalahTracker(t,lang));
     root.append(buildZikrGoals(t));
     const grid=document.createElement("div");grid.className="companion-grid";
     sections.forEach((s,i)=>{
@@ -115,6 +124,57 @@
     const reset=document.createElement("button");reset.type="button";reset.className="companion-zikr-reset";reset.textContent=t.zikrReset||"Reset today";
     reset.addEventListener("click",()=>{if(!window.confirm("Reset today's Zikr counts?"))return;Object.keys(counts).forEach(k=>delete counts[k]);write("zikr-counts-"+day(),counts);box.querySelectorAll(".companion-zikr-row").forEach(row=>{const count=row.querySelector(".companion-zikr-count"),target=row.querySelector("input");const goal=Math.max(1,Number(target.value)||1);count.textContent=(t.zikrCount||"Count")+": 0 / "+goal;row.querySelector(".companion-zikr-status").textContent="";row.querySelector(".companion-zikr-add").disabled=false;});});
     box.append(reset);return box;
+  }
+  function buildSalahTracker(t,lang){
+    const l=SALAH_LANG[lang]||SALAH_LANG.en,box=document.createElement("section");box.className="companion-salah";
+    const head=document.createElement("div");head.className="companion-salah-head";
+    const title=document.createElement("h3");title.textContent="🕌 "+l.title;
+    const sub=document.createElement("p");sub.textContent=l.sub;head.append(title,sub);box.append(head);
+    const todayKey=day(),todayState=read("salah-"+todayKey);
+    const today=document.createElement("div");today.className="companion-salah-today";
+    const todayTitle=document.createElement("h4");todayTitle.textContent=l.today;today.append(todayTitle);
+    const list=document.createElement("div");list.className="companion-salah-prayers";
+    function saveToday(){write("salah-"+todayKey,todayState);renderStats();}
+    l.prayers.forEach((name,i)=>{
+      const key=["fajr","dhuhr","asr","maghrib","isha"][i],label=document.createElement("label");label.className="companion-salah-prayer";
+      const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!todayState[key];cb.setAttribute("aria-label",name);
+      const span=document.createElement("span");span.textContent=name;label.append(cb,span);list.append(label);
+      cb.addEventListener("change",()=>{todayState[key]=cb.checked;saveToday();label.classList.toggle("is-done",cb.checked);});
+      label.classList.toggle("is-done",cb.checked);
+    });
+    today.append(list);
+    const reset=document.createElement("button");reset.type="button";reset.className="companion-salah-reset";reset.textContent=l.reset;
+    reset.addEventListener("click",()=>{if(!window.confirm(l.confirm))return;Object.keys(todayState).forEach(k=>delete todayState[k]);write("salah-"+todayKey,todayState);list.querySelectorAll("input").forEach(cb=>{cb.checked=false;cb.closest("label").classList.remove("is-done")});renderStats();});
+    today.append(reset);box.append(today);
+    const calendar=document.createElement("div");calendar.className="companion-salah-calendar";
+    const calHead=document.createElement("div");calHead.className="companion-salah-calhead";
+    const monthTitle=document.createElement("h4"),prev=document.createElement("button"),next=document.createElement("button");
+    prev.type=next.type="button";prev.textContent="‹ "+l.prev;next.textContent=l.next+" ›";
+    calHead.append(prev,monthTitle,next);calendar.append(calHead);
+    const stats=document.createElement("div");stats.className="companion-salah-stats";calendar.append(stats);
+    const grid=document.createElement("div");grid.className="companion-salah-grid";calendar.append(grid);box.append(calendar);
+    let view=new Date();view=new Date(view.getFullYear(),view.getMonth(),1);
+    function keyFor(y,m,d){return y+"-"+(m+1)+"-"+d}
+    function renderStats(){const count=["fajr","dhuhr","asr","maghrib","isha"].filter(k=>todayState[k]).length;stats.textContent=count+" / 5 "+l.completed+" · "+(count===0?l.none:l.legend);}
+    function renderMonth(){
+      const y=view.getFullYear(),m=view.getMonth(),offset=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+      monthTitle.textContent=view.toLocaleDateString(undefined,{month:"long",year:"numeric"});grid.replaceChildren();
+      ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>{const h=document.createElement("span");h.className="companion-salah-weekday";h.textContent=d;grid.append(h)});
+      for(let i=0;i<offset;i++){const blank=document.createElement("span");blank.className="companion-salah-blank";grid.append(blank)}
+      let full=0,total=0;
+      for(let d=1;d<=days;d++){
+        const k=keyFor(y,m,d),state=read("salah-"+k),n=["fajr","dhuhr","asr","maghrib","isha"].filter(x=>state[x]).length;total+=n;if(n===5)full++;
+        const cell=document.createElement("button");cell.type="button";cell.className="companion-salah-day"+(n===5?" is-full":n>0?" has-progress":"");cell.textContent=String(d);cell.title=k+" · "+n+"/5";
+        if(k===todayKey)cell.classList.add("is-today");cell.setAttribute("aria-label",k+" · "+n+"/5");
+        const dot=document.createElement("small");dot.textContent=n?("● "+n):"–";cell.append(dot);
+        cell.addEventListener("click",()=>{monthTitle.textContent=k+" · "+l.prayers.map((p,i)=>p+": "+(state[["fajr","dhuhr","asr","maghrib","isha"][i]]?"✓":"—")).join(" · ");});
+        grid.append(cell);
+      }
+      const summary=document.createElement("p");summary.className="companion-salah-month-summary";summary.textContent=total+" / "+(days*5)+" "+l.completed+" · "+full+" "+l.fullDays;calendar.querySelector(".companion-salah-month-summary")?.remove();calendar.append(summary);
+    }
+    prev.addEventListener("click",()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderMonth()});
+    next.addEventListener("click",()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderMonth()});
+    renderStats();renderMonth();return box;
   }
   function buildHistory(t){
     const box=document.createElement("section");box.className="companion-history";

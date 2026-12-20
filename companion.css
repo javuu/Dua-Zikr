@@ -45,3 +45,20 @@
 .companion-zikr-add:disabled{opacity:.45}.companion-zikr-status{font-size:.75rem;color:#08704f;font-weight:700}
 .companion-zikr-reset{margin-top:10px;background:#e5eee7;color:#184a35}
 @media(max-width:430px){.companion-zikr-row{grid-template-columns:1fr;gap:8px}.companion-zikr-controls{grid-template-columns:1fr 1fr}}
+
+.companion-salah{margin:16px 0;padding:17px;border:1px solid #d9e8de;border-radius:19px;background:#fff;box-shadow:0 5px 18px #123b250b}
+.companion-salah-head h3{margin:0 0 6px;color:#075b41}.companion-salah-head p{margin:0 0 14px;color:#5d6b62;font-size:.85rem;line-height:1.5}
+.companion-salah-today{padding:13px;border-radius:15px;background:#f4faf5}.companion-salah-today h4,.companion-salah-calendar h4{margin:0 0 10px}
+.companion-salah-prayers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.companion-salah-prayer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:76px;padding:8px 3px;border:1px solid #dce8df;border-radius:12px;background:#fff;font-size:.8rem;font-weight:650}
+.companion-salah-prayer input{width:21px;height:21px;accent-color:#08704f}.companion-salah-prayer.is-done{background:#e3f4e8;border-color:#83c39a;color:#075b41}
+.companion-salah-reset{margin-top:10px;border:0;background:transparent;color:#6a5540;text-decoration:underline;padding:7px}
+.companion-salah-calendar{margin-top:16px}.companion-salah-calhead{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px}
+.companion-salah-calhead h4{font-size:.95rem;text-align:center;flex:1}.companion-salah-calhead button{border:1px solid #d9e8de;background:#f7fbf8;border-radius:9px;padding:7px 8px;color:#075b41;font-size:.72rem}
+.companion-salah-stats{font-size:.83rem;color:#52665c;margin:8px 0}.companion-salah-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.companion-salah-weekday{text-align:center;font-size:.7rem;color:#728078;padding:5px 0}
+.companion-salah-day{min-height:43px;border:1px solid #e1eae3;border-radius:9px;background:#fff;color:#23392e;font-weight:650}
+.companion-salah-day small{display:block;font-size:.57rem;color:#728078;font-weight:500}
+.companion-salah-day.has-progress{background:#fff6df;border-color:#e8d08b}.companion-salah-day.is-full{background:#dff3e5;border-color:#83c39a;color:#075b41}
+.companion-salah-day.is-today{outline:2px solid #08704f;outline-offset:1px}.companion-salah-blank{min-height:43px}.companion-salah-month-summary{font-size:.8rem;color:#52665c;margin:10px 0 0}
+@media(max-width:430px){.companion-salah{padding:12px}.companion-salah-prayers{gap:4px}.companion-salah-prayer{font-size:.72rem;min-height:68px}.companion-salah-calhead button{font-size:.65rem;padding:6px 5px}.companion-salah-day{min-height:39px}}
