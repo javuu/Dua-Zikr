@@ -308,8 +308,15 @@ function pronunciationBlock(it) {
       prefs.script === 'roman' ? null : el('span', {class:'native-pron-value'}, 'Loading native pronunciation…'),
       prefs.script !== 'native' ? el('span', {class:'ro'}, it.ro) : null));
   }
-  return [el('p', {class:'te-pron', lang:'te'}, el('b', {}, 'తెలుగు ఉచ్చారణ: '), (it.tePron || romanToTelugu(it.ro))),
-    prefs.script === 'native' ? null : el('p', {class:'ro'}, it.ro)];
+  // Telugu pronunciation belongs only to the Telugu language selection.
+  // For English, Urdu and Hindi, keep the Arabic pronunciation in Roman letters.
+  if (prefs.langs.includes('te')) {
+    return [
+      prefs.script === 'roman' ? null : el('p', {class:'te-pron', lang:'te'}, el('b', {}, 'తెలుగు ఉచ్చారణ: '), (it.tePron || romanToTelugu(it.ro))),
+      prefs.script === 'native' ? null : el('p', {class:'ro'}, it.ro)
+    ].filter(Boolean);
+  }
+  return [el('p', {class:'ro'}, it.ro)];
 }
 function card(it) {
   const names = (it.who || []).filter((k) => pname[k]).map((k) => {
