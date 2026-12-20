@@ -1,4 +1,4 @@
-const CACHE_NAME = "dua-zikr-v37";
+const CACHE_NAME = "dua-zikr-v38";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin && (url.hostname === "quranenc.com" || url.hostname === "hadeethenc.com")) {
+  if (url.origin !== self.location.origin && (url.hostname === "quranenc.com" || url.hostname === "hadeethenc.com" || url.hostname === "api.alquran.cloud")) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(request);
