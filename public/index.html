@@ -96,19 +96,6 @@ footer a{color:var(--accent)}
 .setting-row button{min-height:36px}
 .audio-note{font-size:.78rem;color:var(--muted)}
 
-.qibla-card{margin:10px 0 16px;padding:17px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(145deg,var(--panel),var(--soft));box-shadow:0 8px 24px #193b2b10}.qibla-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.qibla-kicker{font-size:.68rem;letter-spacing:.13em;font-weight:800;color:var(--accent)}.qibla-top h2{margin:3px 0;color:var(--accent);font-size:1.25rem}.qibla-top p,.qibla-foot{font-size:.78rem;color:var(--muted);line-height:1.45;margin:4px 0}.qibla-kaaba{font-size:2.2rem}.qibla-compass-wrap{display:flex;justify-content:center;padding:12px 0 4px}.qibla-compass{width:220px;height:220px;border-radius:50%;position:relative;border:7px solid var(--soft);background:radial-gradient(circle,var(--panel) 55%,var(--soft) 56%,var(--panel) 72%);box-shadow:inset 0 0 0 1px var(--line),0 5px 18px #00000012}.qibla-compass:before{content:"";position:absolute;inset:9px;border-radius:50%;border:1px dashed var(--line)}.qibla-north,.qibla-east,.qibla-south,.qibla-west{position:absolute;font-weight:800;font-size:.8rem;color:var(--muted)}.qibla-north{top:9px;left:50%;transform:translateX(-50%);color:#d94848}.qibla-south{bottom:9px;left:50%;transform:translateX(-50%)}.qibla-east{right:10px;top:50%;transform:translateY(-50%)}.qibla-west{left:10px;top:50%;transform:translateY(-50%)}.qibla-needle{position:absolute;inset:30px;display:flex;align-items:flex-start;justify-content:center;transform:rotate(0deg);transition:transform .18s ease}.qibla-needle span{font-size:2.7rem;line-height:1;color:var(--accent);filter:drop-shadow(0 2px 2px #0002)}.qibla-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 2px 8px #0002}.qibla-reading{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:4px 0 10px}.qibla-reading strong{font-size:1.5rem;color:var(--accent);font-variant-numeric:tabular-nums}.qibla-reading span{font-size:.8rem;color:var(--muted)}.qibla-button{display:block;margin:0 auto;padding:10px 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700}
-.qibla-foot{text-align:center;margin-top:10px}
-.qibla-guidance{margin:8px auto 12px;max-width:34rem;text-align:center;font-size:1rem;line-height:1.45;font-weight:800;color:var(--accent);min-height:1.5em}
-.qibla-compass.qibla-aligned{border-color:#239b62;box-shadow:0 0 0 4px #239b6222,inset 0 0 0 1px var(--line)}
-.qibla-compass.qibla-aligned .qibla-needle span{color:#239b62}
-.qibla-city-search{margin:14px auto 8px;max-width:420px}
-.qibla-city-search label{display:block;font-size:.82rem;font-weight:700;margin-bottom:6px}
-.qibla-city-search input{box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
-.qibla-city-option{display:block;width:100%;text-align:left;margin-top:5px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
-.qibla-help{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:11px;font-size:.82rem}
-.qibla-help summary{font-weight:700;cursor:pointer;color:var(--accent)}
-.qibla-help li{margin:6px 0;line-height:1.45}
-
 /* Multilingual Hijri calendar */
 #hijri-calendar{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:8px 0 14px;box-shadow:0 5px 18px #193b2b08}
 .hijri-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
@@ -135,16 +122,6 @@ footer a{color:var(--accent)}
   <p>Duas of the prophets and daily life, with meanings in తెలుగు, हिन्दी, தமிழ், ಕನ್ನಡ, മലയാളം and English</p>
 </header>
 <section id="hijri-calendar" aria-label="Islamic Hijri calendar"></section>
-<section id="qibla-card" class="qibla-card" aria-label="Live Qibla direction">
-  <div class="qibla-top"><div><div class="qibla-kicker">FIND YOUR QIBLA</div><h2>Live Qibla Direction</h2><p id="qibla-status">Allow location and compass access to find the direction to the Kaaba.</p></div><div class="qibla-kaaba" aria-hidden="true">🕋</div></div>
-  <div class="qibla-compass-wrap"><div class="qibla-compass" id="qibla-compass"><span class="qibla-north">N</span><span class="qibla-east">E</span><span class="qibla-south">S</span><span class="qibla-west">W</span><div class="qibla-needle" id="qibla-needle"><span>▲</span></div><div class="qibla-center">🕋</div></div></div>
-  <div class="qibla-reading"><strong id="qibla-bearing">—°</strong><span id="qibla-distance">Qibla bearing</span></div>
-  <p id="qibla-guidance" class="qibla-guidance" aria-live="polite">Find your location to calculate the Qibla direction.</p>
-  <button type="button" id="qibla-start" class="qibla-button">Find my Qibla</button>
-  <div class="qibla-city-search"><label for="qibla-city-search">Or find Qibla for a city</label><input id="qibla-city-search" type="search" placeholder="Search city or country…" autocomplete="off"><div id="qibla-city-results" aria-live="polite"></div></div>
-  <details class="qibla-help"><summary>Compass accuracy &amp; troubleshooting</summary><ul><li>Hold your phone flat with the screen facing the sky and turn slowly.</li><li>Move your phone in a figure eight several times to calibrate the compass.</li><li>Move away from magnets, speakers, metal objects and magnetic phone cases.</li><li>If the compass is unavailable or keeps drifting, use the displayed bearing with a reliable physical compass.</li><li>Allow location and motion/orientation permissions in your browser settings.</li></ul></details>
-  <p class="qibla-foot">Your GPS coordinates are processed on this device and saved locally for convenience. City names are sent to the geocoding service only when you search. Phone compass accuracy varies by device; verify if readings seem unusual.</p>
-</section>
 <div id="now"></div><section id="namaz-panel" aria-label="Daily Namaz table"></section><section id="dashboard"></section>
 <div class="controls">
   <div class="row" id="langs"><span>Meaning</span></div>
@@ -648,47 +625,6 @@ function requestNamazLocation() {
   },{enableHighAccuracy:false,timeout:12000,maximumAge:3600000});
 }
 
-/* ---------- live Qibla compass ---------- */
-const KAABA_LAT=21.4225, KAABA_LON=39.8262;
-let qiblaBearing=null,qiblaHeading=null,qiblaListening=false;
-function calculateQibla(lat,lon){
- const rad=x=>x*Math.PI/180,deg=x=>(x*180/Math.PI+360)%360;
- const p1=rad(lat),p2=rad(KAABA_LAT),dl=rad(KAABA_LON-lon);
- return deg(Math.atan2(Math.sin(dl),Math.cos(p1)*Math.tan(p2)-Math.sin(p1)*Math.cos(dl)));
-}
-function updateQibla(){
- if(qiblaBearing===null||qiblaHeading===null)return;
- const angle=(qiblaBearing-qiblaHeading+360)%360;
- $('#qibla-needle').style.transform='rotate('+angle+'deg)';
- $('#qibla-bearing').textContent=Math.round(qiblaBearing)+'°';
- $('#qibla-distance').textContent='Qibla from North · '+Math.round(angle)+'° to your right';
- $('#qibla-status').textContent='Compass active. Keep your phone flat and follow the pointer.';
-}
-function onQiblaOrientation(e){
- let heading=null;
- if(typeof e.webkitCompassHeading==='number') heading=e.webkitCompassHeading;
- else if(e.absolute===true&&typeof e.alpha==='number') heading=(360-e.alpha)%360;
- if(heading!==null){qiblaHeading=heading;updateQibla();}
-}
-function startQibla(){
- $('#qibla-status').textContent='Requesting location and compass permission…';
- if(!navigator.geolocation){$('#qibla-status').textContent='Location is not supported on this device.';return;}
- navigator.geolocation.getCurrentPosition(pos=>{
-   const lat=pos.coords.latitude,lon=pos.coords.longitude;
-   qiblaBearing=calculateQibla(lat,lon);
-   const R=6371,rad=x=>x*Math.PI/180,dlat=rad(KAABA_LAT-lat),dlon=rad(KAABA_LON-lon);
-   const a=Math.sin(dlat/2)**2+Math.cos(rad(lat))*Math.cos(rad(KAABA_LAT))*Math.sin(dlon/2)**2;
-   $('#qibla-distance').textContent='Qibla bearing · '+Math.round(qiblaBearing)+'° · '+Math.round(2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)))+' km to Makkah';
-   $('#qibla-bearing').textContent=Math.round(qiblaBearing)+'°';
-   if(!qiblaListening&&'DeviceOrientationEvent'in window){
-     const begin=()=>{window.addEventListener('deviceorientation',onQiblaOrientation,true);qiblaListening=true;$('#qibla-status').textContent='Turn your phone slowly in a figure-eight if the compass does not respond.';};
-     if(typeof DeviceOrientationEvent.requestPermission==='function') DeviceOrientationEvent.requestPermission().then(v=>{if(v==='granted')begin();else $('#qibla-status').textContent='Compass permission denied. Use the bearing shown above.';}).catch(()=>{$('#qibla-status').textContent='Compass unavailable. Use the bearing shown above.';});
-     else begin();
-   } else if(!('DeviceOrientationEvent'in window)) $('#qibla-status').textContent='Live compass is unavailable on this browser. Use the Qibla bearing shown above.';
-   updateQibla();
- },err=>{$('#qibla-status').textContent=err.code===1?'Location permission denied. Enable location access and try again.':'Could not get your location. Check GPS and try again.';},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
-}
-$('#qibla-start').addEventListener('click',startQibla);
 /* ---------- multilingual Hijri calendar ---------- */
 let hijriOffset = 0;
 const HIJRI_MONTHS = [
@@ -766,183 +702,6 @@ function drawHijriCalendar() {
     el('p',{class:'hijri-note'},'Dates use the Umm al-Qura calculated calendar. Local moon-sighting announcements may differ by one day. · స్థానిక చంద్రమాస ప్రకటనల ప్రకారం ఒక రోజు తేడా ఉండవచ్చు. · स्थानीय चाँद दिखने के अनुसार एक दिन का अंतर हो सकता है.'));
 }
 
-
-/* ---------- Qibla compass ---------- */
-let qiblaBearingValue = null;
-let qiblaHeadingValue = null;
-let qiblaOrientationHandler = null;
-let qiblaDistanceKm = null;
-let qiblaLocationLabel = '';
-let qiblaHeadingIsAbsolute = false;
-function calculateQiblaBearing(lat, lon) {
-  const phi1 = lat * Math.PI / 180;
-  const phi2 = 21.4225 * Math.PI / 180;
-  const deltaLambda = (39.8262 - lon) * Math.PI / 180;
-  const y = Math.sin(deltaLambda) * Math.cos(phi2);
-  const x = Math.cos(phi1) * Math.sin(phi2) -
-    Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
-  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-}
-function calculateKaabaDistance(lat, lon) {
-  const rad = d => d * Math.PI / 180;
-  const dLat = rad(21.4225 - lat), dLon = rad(39.8262 - lon);
-  const a = Math.sin(dLat/2)**2 + Math.cos(rad(lat))*Math.cos(rad(21.4225))*Math.sin(dLon/2)**2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-}
-function qiblaDirectionName(degrees) {
-  const names = ['North','North-East','East','South-East','South','South-West','West','North-West'];
-  return names[Math.round(degrees / 45) % 8];
-}
-function qiblaRelativeTurn() {
-  if (qiblaBearingValue == null || qiblaHeadingValue == null) return null;
-  return ((qiblaBearingValue - qiblaHeadingValue + 540) % 360) - 180;
-}
-function updateQiblaDisplay() {
-  if (qiblaBearingValue == null) return;
-  const bearing = Math.round(qiblaBearingValue);
-  $('#qibla-bearing').textContent = bearing + '°';
-  $('#qibla-distance').textContent = qiblaDirectionName(bearing) + ' from true north' +
-    (qiblaDistanceKm == null ? '' : ' · ' + Math.round(qiblaDistanceKm).toLocaleString() + ' km to Kaaba');
-  const needle = $('#qibla-needle');
-  const compass = $('#qibla-compass');
-  const turn = qiblaRelativeTurn();
-  if (needle) needle.style.transform = 'rotate(' + (turn == null ? bearing : turn) + 'deg)';
-  const aligned = turn != null && Math.abs(turn) <= 5;
-  if (compass) compass.classList.toggle('qibla-aligned', aligned);
-  const guidance = $('#qibla-guidance');
-  if (guidance) {
-    if (turn == null) guidance.textContent = 'Bearing: ' + bearing + '° · ' + qiblaDirectionName(bearing) + '. Enable your phone compass for live turn guidance.';
-    else if (aligned) guidance.textContent = 'You’re facing the Qibla. Keep your phone steady.';
-    else guidance.textContent = 'Turn ' + (turn > 0 ? 'right' : 'left') + ' ' + Math.round(Math.abs(turn)) + '° to face the Qibla.';
-  }
-}
-function setQiblaLocation(position, label, saveCoordinates) {
-  const lat = Number(position.coords.latitude), lon = Number(position.coords.longitude);
-  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat)>90 || Math.abs(lon)>180) throw new Error('The location coordinates are invalid.');
-  qiblaBearingValue = calculateQiblaBearing(lat, lon);
-  qiblaDistanceKm = calculateKaabaDistance(lat, lon);
-  qiblaLocationLabel = label || 'your location';
-  if (saveCoordinates !== false) save('dz-qibla-coords', {latitude:lat,longitude:lon});
-  updateQiblaDisplay();
-  $('#qibla-status').textContent = 'Qibla calculated for ' + qiblaLocationLabel + '. ' +
-    (qiblaHeadingValue == null ? 'Enable compass readings for live turn-by-turn guidance.' : 'Live compass guidance is active.');
-}
-function qiblaOrientation(event) {
-  let heading = null;
-  if (typeof event.webkitCompassHeading === 'number') {
-    heading = event.webkitCompassHeading;
-    qiblaHeadingIsAbsolute = true;
-  } else if (typeof event.alpha === 'number') {
-    heading = (360 - event.alpha) % 360;
-    qiblaHeadingIsAbsolute = event.absolute === true;
-  }
-  if (heading == null || !Number.isFinite(heading)) return;
-  qiblaHeadingValue = heading;
-  updateQiblaDisplay();
-  $('#qibla-status').textContent = qiblaHeadingIsAbsolute
-    ? 'Live compass active · true-north heading detected.'
-    : 'Compass active, but this device reports a relative heading. Calibrate with a figure eight and verify against a physical compass.';
-}
-async function startQiblaCompass() {
-  const button = $('#qibla-start');
-  button.disabled = true;
-  button.textContent = 'Getting location…';
-  try {
-    let coords = namazCoords || load('dz-qibla-coords', null);
-    let locationLabel = coords ? 'your saved location' : 'your current location';
-    if (!coords && navigator.geolocation) {
-      const position = await new Promise((resolve,reject) =>
-        navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:300000}));
-      coords = {latitude:position.coords.latitude,longitude:position.coords.longitude};
-      locationLabel = 'your current location';
-    }
-    if (!coords || !Number.isFinite(Number(coords.latitude)) || !Number.isFinite(Number(coords.longitude))) {
-      throw new Error('Location is unavailable. Allow location access or search for a city below.');
-    }
-    setQiblaLocation({coords:{latitude:Number(coords.latitude),longitude:Number(coords.longitude)}},locationLabel,true);
-    if (!('DeviceOrientationEvent' in window)) {
-      $('#qibla-status').textContent = 'This device does not provide compass readings. Use the bearing and direction shown; a physical compass can help you align.';
-      button.textContent = 'Bearing ready · no device compass';
-      return;
-    }
-    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-      const permission = await DeviceOrientationEvent.requestPermission();
-      if (permission !== 'granted') throw new Error('Motion access was not allowed. Your Qibla bearing remains available; allow motion access in browser settings to enable the live compass.');
-    }
-    if (qiblaOrientationHandler) {
-      removeEventListener('deviceorientationabsolute',qiblaOrientationHandler);
-      removeEventListener('deviceorientation',qiblaOrientationHandler);
-    }
-    qiblaHeadingValue = null;
-    qiblaOrientationHandler = qiblaOrientation;
-    addEventListener('deviceorientationabsolute',qiblaOrientationHandler,true);
-    addEventListener('deviceorientation',qiblaOrientationHandler,true);
-    button.textContent = 'Live compass enabled';
-    $('#qibla-status').textContent = 'Hold your phone flat, screen facing the sky, and turn slowly. Move it in a figure eight to calibrate if needed.';
-    setTimeout(() => {
-      if (qiblaHeadingValue == null) $('#qibla-status').textContent = 'No compass reading received. Your bearing is shown; check motion permission or use a physical compass.';
-    },3500);
-  } catch (error) {
-    $('#qibla-status').textContent = error && error.message ? error.message : 'Could not access location or compass. Check your device permissions.';
-    button.textContent = 'Try Qibla compass again';
-  } finally {
-    if (button.textContent === 'Getting location…') button.textContent = 'Find my Qibla';
-    button.disabled = false;
-  }
-}
-$('#qibla-start').addEventListener('click',startQiblaCompass);
-
-const qiblaCityInput = $('#qibla-city-search');
-const qiblaCityResults = $('#qibla-city-results');
-let qiblaCityRequest = 0;
-let qiblaCityTimer = null;
-function showQiblaCityResults(items, message) {
-  qiblaCityResults.replaceChildren();
-  if (message) {
-    const note = document.createElement('p');
-    note.className = 'qibla-foot';
-    note.textContent = message;
-    qiblaCityResults.append(note);
-  }
-  (items || []).forEach(city => {
-    const option = document.createElement('button');
-    option.type = 'button';
-    option.className = 'qibla-city-option';
-    option.textContent = city.name + (city.admin1 ? ', ' + city.admin1 : '') + (city.country ? ', ' + city.country : '');
-    option.addEventListener('click', () => {
-      setQiblaLocation({coords:{latitude:city.latitude,longitude:city.longitude}},option.textContent,false);
-      qiblaCityInput.value = option.textContent;
-      qiblaCityResults.replaceChildren();
-      $('#qibla-start').textContent = 'Use my live compass';
-    });
-    qiblaCityResults.append(option);
-  });
-}
-qiblaCityInput.addEventListener('input', () => {
-  clearTimeout(qiblaCityTimer);
-  const query = qiblaCityInput.value.trim();
-  if (query.length < 2) { qiblaCityResults.replaceChildren(); return; }
-  qiblaCityTimer = setTimeout(async () => {
-    const requestId = ++qiblaCityRequest;
-    showQiblaCityResults([], 'Searching cities…');
-    try {
-      const url = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(query) + '&count=6&language=en&format=json';
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('City search is temporarily unavailable.');
-      const data = await response.json();
-      if (requestId !== qiblaCityRequest) return;
-      showQiblaCityResults(data.results || [], data.results && data.results.length ? 'Choose a matching city:' : 'No matching city found. Try another spelling.');
-    } catch (error) {
-      if (requestId === qiblaCityRequest) showQiblaCityResults([], 'City search needs an internet connection. You can still use GPS or your saved bearing.');
-    }
-  },400);
-});
-{
-  const savedQibla = namazCoords || load('dz-qibla-coords', null);
-  if (savedQibla && Number.isFinite(Number(savedQibla.latitude)) && Number.isFinite(Number(savedQibla.longitude))) {
-    setQiblaLocation({coords:{latitude:Number(savedQibla.latitude),longitude:Number(savedQibla.longitude)}},'your saved location',false);
-  }
-}
 
 /* ---------- chrome ---------- */
 function drawNow() {
