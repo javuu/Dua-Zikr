@@ -10,3 +10,14 @@
 .companion-lesson a{display:inline-block;font-size:.88rem;font-weight:650;color:var(--accent,#237b57);text-decoration:underline;text-underline-offset:3px}
 .companion-detail{scroll-margin-top:18px}
 @media(max-width:520px){.companion-lesson{padding:12px}.companion-lesson p{font-size:.94rem}}
+
+/* In-app reading experience: expandable lessons with no external reading required */
+.companion-lessons{margin:20px 0;display:grid;gap:10px}
+.companion-lessons>h4{margin:4px 0 8px;font-size:1.08rem;color:var(--ink,#18352b)}
+.companion-lesson{padding:0 14px;border:1px solid var(--line,#dce7df);border-radius:14px;background:var(--surface,#fff);overflow:hidden}
+.companion-lesson summary{padding:14px 0;cursor:pointer;font-weight:700;line-height:1.45;color:var(--ink,#18352b);list-style-position:inside}
+.companion-lesson summary::marker{color:var(--accent,#237b57)}
+.companion-lesson p{margin:0 0 12px;line-height:1.7;color:var(--muted,#53665c);white-space:normal}
+.companion-lesson .companion-evidence{font-size:.84rem;font-weight:650;color:var(--accent,#237b57);border-top:1px solid var(--line,#dce7df);padding-top:9px}
+.companion-source-note{padding:12px 14px;border-radius:12px;background:var(--soft,#f3f7f4);font-size:.88rem;line-height:1.55;color:var(--muted,#53665c)}
+@media(max-width:520px){.companion-lesson{padding:0 12px}.companion-lesson summary{padding:13px 0}.companion-lesson p{font-size:.94rem}}
