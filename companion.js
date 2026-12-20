@@ -1,11 +1,11 @@
 /* Islamic Companion feature hub — offline-first, private local progress. */
 (function(){
   const LANGS={
-    en:{title:"Islamic Companion",sub:"A growing learning and worship space — free for everyone.",daily:"Daily Sunnah",planner:"Ibadah Planner",salah:"Salah Learning",quran:"Quran Centre",hadith:"Hadith Library",names:"99 Names of Allah",knowledge:"Islamic Knowledge",stories:"Prophets & Companions",quiz:"Knowledge Quiz",ramadan:"Ramadan Companion",hajj:"Hajj & Umrah",family:"Family Learning",community:"Community Services",saved:"Saved on this device",review:"Learning note: verify detailed rulings and translations with a qualified scholar. Differences of fiqh are acknowledged; this app does not issue fatwas.",done:"Completed",reset:"Reset today",open:"Open",source:"Source references",noaccount:"No account or cloud sync. Your checklist and notes stay in this browser."},
-    te:{title:"ఇస్లామిక్ సహచరుడు",sub:"అందరికీ ఉచితంగా — ఇబాదత్ మరియు ఇస్లామిక్ జ్ఞాన వేదిక.",daily:"రోజువారీ సున్నత్",planner:"ఇబాదత్ ప్రణాళిక",salah:"నమాజ్ నేర్చుకోండి",quran:"ఖుర్ఆన్ కేంద్రం",hadith:"హదీస్ గ్రంథాలయం",names:"అల్లాహ్ 99 నామాలు",knowledge:"ఇస్లామిక్ జ్ఞానం",stories:"ప్రవక్తలు మరియు సహాబాలు",quiz:"జ్ఞాన క్విజ్",ramadan:"రమదాన్ సహచరుడు",hajj:"హజ్ మరియు ఉమ్రా",family:"కుటుంబ అభ్యాసం",community:"సమాజ సేవలు",saved:"ఈ పరికరంలో భద్రపరచబడింది",review:"గమనిక: వివరణాత్మక మతపరమైన తీర్పులు, అనువాదాలను అర్హత కలిగిన ఆలిమ్‌తో నిర్ధారించండి.",done:"పూర్తయింది",reset:"ఈరోజు రీసెట్",open:"తెరవండి",source:"మూల సూచనలు",noaccount:"ఖాతా లేదా క్లౌడ్ సింక్ లేదు. మీ వివరాలు ఈ బ్రౌజర్‌లోనే ఉంటాయి."},
-    hi:{title:"इस्लामी साथी",sub:"सभी के लिए निःशुल्क इबादत और इस्लामी ज्ञान मंच।",daily:"दैनिक सुन्नत",planner:"इबादत योजना",salah:"नमाज़ सीखें",quran:"क़ुरआन केंद्र",hadith:"हदीस पुस्तकालय",names:"अल्लाह के 99 नाम",knowledge:"इस्लामी ज्ञान",stories:"पैग़म्बर और सहाबा",quiz:"ज्ञान प्रश्नोत्तरी",ramadan:"रमज़ान साथी",hajj:"हज और उमरा",family:"पारिवारिक शिक्षा",community:"सामुदायिक सेवाएँ",saved:"इस डिवाइस पर सुरक्षित",review:"नोट: विस्तृत धार्मिक फैसलों और अनुवादों की पुष्टि योग्य विद्वान से करें।",done:"पूरा",reset:"आज रीसेट",open:"खोलें",source:"स्रोत संदर्भ",noaccount:"कोई खाता या क्लाउड सिंक नहीं। आपकी जानकारी इसी ब्राउज़र में रहती है।"},
-    ta:{title:"இஸ்லாமிய துணை",sub:"அனைவருக்கும் இலவசமான வழிபாடு மற்றும் அறிவுத் தளம்.",daily:"தினசரி சுன்னா",planner:"இபாதத் திட்டம்",salah:"தொழுகை கற்க",quran:"குர்ஆன் மையம்",hadith:"ஹதீஸ் நூலகம்",names:"அல்லாஹ்வின் 99 திருநாமங்கள்",knowledge:"இஸ்லாமிய அறிவு",stories:"நபிமார்கள் மற்றும் ஸஹாபாக்கள்",quiz:"அறிவு வினாடி வினா",ramadan:"ரமலான் துணை",hajj:"ஹஜ் மற்றும் உம்ரா",family:"குடும்பக் கல்வி",community:"சமூக சேவைகள்",saved:"இந்தச் சாதனத்தில் சேமிக்கப்பட்டது",open:"திற",reset:"இன்றையதை மீட்டமை",source:"ஆதாரக் குறிப்புகள்",review:"குறிப்பு: விரிவான மார்க்கத் தீர்ப்புகளையும் மொழிபெயர்ப்புகளையும் தகுதியான அறிஞரிடம் சரிபார்க்கவும்.",noaccount:"கணக்கு அல்லது கிளவுட் ஒத்திசைவு இல்லை. உங்கள் தகவல் இந்த உலாவியில் மட்டுமே இருக்கும்."},
-    kn:{title:"ಇಸ್ಲಾಮಿಕ್ ಸಹಚರ",sub:"ಎಲ್ಲರಿಗೂ ಉಚಿತ ಇಬಾದತ್ ಮತ್ತು ಇಸ್ಲಾಮಿಕ್ ಜ್ಞಾನ ವೇದಿಕೆ.",daily:"ದೈನಂದಿನ ಸುನ್ನತ್",planner:"ಇಬಾದತ್ ಯೋಜನೆ",salah:"ನಮಾಝ್ ಕಲಿಯಿರಿ",quran:"ಕುರ್‌ಆನ್ ಕೇಂದ್ರ",hadith:"ಹದೀಸ್ ಗ್ರಂಥಾಲಯ",names:"ಅಲ್ಲಾಹನ 99 ನಾಮಗಳು",knowledge:"ಇಸ್ಲಾಮಿಕ್ ಜ್ಞಾನ",stories:"ಪ್ರವಾದಿಗಳು ಮತ್ತು ಸಹಾಬಾಗಳು",quiz:"ಜ್ಞಾನ ರಸಪ್ರಶ್ನೆ",ramadan:"ರಮಝಾನ್ ಸಹಚರ",hajj:"ಹಜ್ ಮತ್ತು ಉಮ್ರಾ",family:"ಕುಟುಂಬ ಕಲಿಕೆ",community:"ಸಮುದಾಯ ಸೇವೆಗಳು",saved:"ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ",open:"ತೆರೆಯಿರಿ",reset:"ಇಂದಿನದನ್ನು ಮರುಹೊಂದಿಸಿ",source:"ಮೂಲ ಉಲ್ಲೇಖಗಳು",review:"ಸೂಚನೆ: ವಿವರವಾದ ಧಾರ್ಮಿಕ ತೀರ್ಪುಗಳು ಮತ್ತು ಅನುವಾದಗಳನ್ನು ಅರ್ಹ ವಿದ್ವಾಂಸರಿಂದ ಪರಿಶೀಲಿಸಿ.",noaccount:"ಖಾತೆ ಅಥವಾ ಕ್ಲೌಡ್ ಸಿಂಕ್ ಇಲ್ಲ. ನಿಮ್ಮ ಮಾಹಿತಿ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಇರುತ್ತದೆ."},
+    en:{title:"Islamic Companion",sub:"A growing learning and worship space — free for everyone.",daily:"Daily Sunnah",planner:"Ibadah Planner",salah:"Salah Learning",quran:"Quran Centre",hadith:"Hadith Library",names:"99 Names of Allah",knowledge:"Islamic Knowledge",stories:"Prophets & Companions",quiz:"Knowledge Quiz",ramadan:"Ramadan Companion",hajj:"Hajj & Umrah",family:"Family Learning",community:"Community Services",saved:"Saved on this device",review:"Learning note: verify detailed rulings and translations with a qualified scholar. Differences of fiqh are acknowledged; this app does not issue fatwas.",done:"Completed",reset:"Reset today",open:"Open",source:"Source references",noaccount:"No account or cloud sync. Your checklist and notes stay in this browser.",historyTitle:"Last 7 days",activeDays:"Active days in the last 30 days"},
+    te:{title:"ఇస్లామిక్ సహచరుడు",sub:"అందరికీ ఉచితంగా — ఇబాదత్ మరియు ఇస్లామిక్ జ్ఞాన వేదిక.",daily:"రోజువారీ సున్నత్",planner:"ఇబాదత్ ప్రణాళిక",salah:"నమాజ్ నేర్చుకోండి",quran:"ఖుర్ఆన్ కేంద్రం",hadith:"హదీస్ గ్రంథాలయం",names:"అల్లాహ్ 99 నామాలు",knowledge:"ఇస్లామిక్ జ్ఞానం",stories:"ప్రవక్తలు మరియు సహాబాలు",quiz:"జ్ఞాన క్విజ్",ramadan:"రమదాన్ సహచరుడు",hajj:"హజ్ మరియు ఉమ్రా",family:"కుటుంబ అభ్యాసం",community:"సమాజ సేవలు",saved:"ఈ పరికరంలో భద్రపరచబడింది",review:"గమనిక: వివరణాత్మక మతపరమైన తీర్పులు, అనువాదాలను అర్హత కలిగిన ఆలిమ్‌తో నిర్ధారించండి.",done:"పూర్తయింది",reset:"ఈరోజు రీసెట్",open:"తెరవండి",source:"మూల సూచనలు",noaccount:"ఖాతా లేదా క్లౌడ్ సింక్ లేదు. మీ వివరాలు ఈ బ్రౌజర్‌లోనే ఉంటాయి.",historyTitle:"గత 7 రోజులు",activeDays:"గత 30 రోజుల్లో చురుకైన రోజులు"},
+    hi:{title:"इस्लामी साथी",sub:"सभी के लिए निःशुल्क इबादत और इस्लामी ज्ञान मंच।",daily:"दैनिक सुन्नत",planner:"इबादत योजना",salah:"नमाज़ सीखें",quran:"क़ुरआन केंद्र",hadith:"हदीस पुस्तकालय",names:"अल्लाह के 99 नाम",knowledge:"इस्लामी ज्ञान",stories:"पैग़म्बर और सहाबा",quiz:"ज्ञान प्रश्नोत्तरी",ramadan:"रमज़ान साथी",hajj:"हज और उमरा",family:"पारिवारिक शिक्षा",community:"सामुदायिक सेवाएँ",saved:"इस डिवाइस पर सुरक्षित",review:"नोट: विस्तृत धार्मिक फैसलों और अनुवादों की पुष्टि योग्य विद्वान से करें।",done:"पूरा",reset:"आज रीसेट",open:"खोलें",source:"स्रोत संदर्भ",noaccount:"कोई खाता या क्लाउड सिंक नहीं। आपकी जानकारी इसी ब्राउज़र में रहती है।",historyTitle:"पिछले 7 दिन",activeDays:"पिछले 30 दिनों में सक्रिय दिन"},
+    ta:{title:"இஸ்லாமிய துணை",sub:"அனைவருக்கும் இலவசமான வழிபாடு மற்றும் அறிவுத் தளம்.",daily:"தினசரி சுன்னா",planner:"இபாதத் திட்டம்",salah:"தொழுகை கற்க",quran:"குர்ஆன் மையம்",hadith:"ஹதீஸ் நூலகம்",names:"அல்லாஹ்வின் 99 திருநாமங்கள்",knowledge:"இஸ்லாமிய அறிவு",stories:"நபிமார்கள் மற்றும் ஸஹாபாக்கள்",quiz:"அறிவு வினாடி வினா",ramadan:"ரமலான் துணை",hajj:"ஹஜ் மற்றும் உம்ரா",family:"குடும்பக் கல்வி",community:"சமூக சேவைகள்",saved:"இந்தச் சாதனத்தில் சேமிக்கப்பட்டது",open:"திற",reset:"இன்றையதை மீட்டமை",source:"ஆதாரக் குறிப்புகள்",review:"குறிப்பு: விரிவான மார்க்கத் தீர்ப்புகளையும் மொழிபெயர்ப்புகளையும் தகுதியான அறிஞரிடம் சரிபார்க்கவும்.",noaccount:"கணக்கு அல்லது கிளவுட் ஒத்திசைவு இல்லை. உங்கள் தகவல் இந்த உலாவியில் மட்டுமே இருக்கும்.",historyTitle:"கடந்த 7 நாட்கள்",activeDays:"கடந்த 30 நாட்களில் செயல்பட்ட நாட்கள்"},
+    kn:{title:"ಇಸ್ಲಾಮಿಕ್ ಸಹಚರ",sub:"ಎಲ್ಲರಿಗೂ ಉಚಿತ ಇಬಾದತ್ ಮತ್ತು ಇಸ್ಲಾಮಿಕ್ ಜ್ಞಾನ ವೇದಿಕೆ.",daily:"ದೈನಂದಿನ ಸುನ್ನತ್",planner:"ಇಬಾದತ್ ಯೋಜನೆ",salah:"ನಮಾಝ್ ಕಲಿಯಿರಿ",quran:"ಕುರ್‌ಆನ್ ಕೇಂದ್ರ",hadith:"ಹದೀಸ್ ಗ್ರಂಥಾಲಯ",names:"ಅಲ್ಲಾಹನ 99 ನಾಮಗಳು",knowledge:"ಇಸ್ಲಾಮಿಕ್ ಜ್ಞಾನ",stories:"ಪ್ರವಾದಿಗಳು ಮತ್ತು ಸಹಾಬಾಗಳು",quiz:"ಜ್ಞಾನ ರಸಪ್ರಶ್ನೆ",ramadan:"ರಮಝಾನ್ ಸಹಚರ",hajj:"ಹಜ್ ಮತ್ತು ಉಮ್ರಾ",family:"ಕುಟುಂಬ ಕಲಿಕೆ",community:"ಸಮುದಾಯ ಸೇವೆಗಳು",saved:"ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ",open:"ತೆರೆಯಿರಿ",reset:"ಇಂದಿನದನ್ನು ಮರುಹೊಂದಿಸಿ",source:"ಮೂಲ ಉಲ್ಲೇಖಗಳು",review:"ಸೂಚನೆ: ವಿವರವಾದ ಧಾರ್ಮಿಕ ತೀರ್ಪುಗಳು ಮತ್ತು ಅನುವಾದಗಳನ್ನು ಅರ್ಹ ವಿದ್ವಾಂಸರಿಂದ ಪರಿಶೀಲಿಸಿ.",noaccount:"ಖಾತೆ ಅಥವಾ ಕ್ಲೌಡ್ ಸಿಂಕ್ ಇಲ್ಲ. ನಿಮ್ಮ ಮಾಹಿತಿ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಇರುತ್ತದೆ.",historyTitle:"ಕಳೆದ 7 ದಿನಗಳು",activeDays:"ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ ಸಕ್ರಿಯ ದಿನಗಳು"},
     ml:{title:"ഇസ്ലാമിക സഹായി",sub:"എല്ലാവർക്കും സൗജന്യമായ ആരാധനയും വിജ്ഞാന വേദിയും.",daily:"ദൈനംദിന സുന്നത്ത്",planner:"ഇബാദത്ത് പദ്ധതി",salah:"നമസ്കാരം പഠിക്കാം",quran:"ഖുർആൻ കേന്ദ്രം",hadith:"ഹദീസ് ലൈബ്രറി",names:"അല്ലാഹുവിന്റെ 99 നാമങ്ങൾ",knowledge:"ഇസ്ലാമിക വിജ്ഞാനം",stories:"പ്രവാചകരും സ്വഹാബികളും",quiz:"വിജ്ഞാന ക്വിസ്",ramadan:"റമദാൻ സഹായി",hajj:"ഹജ്ജും ഉംറയും",family:"കുടുംബ പഠനം",community:"സാമൂഹിക സേവനങ്ങൾ",saved:"ഈ ഉപകരണത്തിൽ സൂക്ഷിച്ചു",open:"തുറക്കുക",reset:"ഇന്നത്തേത് പുനഃസജ്ജമാക്കുക",source:"അവലംബങ്ങൾ",review:"കുറിപ്പ്: വിശദമായ മതവിധികളും വിവർത്തനങ്ങളും യോഗ്യനായ പണ്ഡിതനോട് പരിശോധിക്കുക.",noaccount:"അക്കൗണ്ടോ ക്ലൗഡ് സമന്വയമോ ഇല്ല. നിങ്ങളുടെ വിവരങ്ങൾ ഈ ബ്രൗസറിൽ മാത്രം."}
   };
   const sections=[
@@ -38,6 +38,7 @@
     const all=sections.reduce((n,s)=>n+s[4].length,0),done=Object.values(state).filter(Boolean).length;
     progress.innerHTML="<strong>"+done+" / "+all+"</strong><span>"+esc(t.done)+" · "+esc(t.saved)+"</span><div class='companion-bar'><i style='width:"+Math.round(done/all*100)+"%'></i></div>";
     root.append(progress);
+    root.append(buildHistory(t));
     const grid=document.createElement("div");grid.className="companion-grid";
     sections.forEach((s,i)=>{
       const card=document.createElement("article");card.className="companion-card";
@@ -77,7 +78,7 @@
         const list=document.createElement("ul");list.className="companion-checklist";
         s[4].forEach((label,n)=>{
           const li=document.createElement("li"),id=key+"-"+n,cb=document.createElement("input");cb.type="checkbox";cb.checked=!!latest[id];
-          cb.addEventListener("change",()=>{const st=read("checks-"+day());st[id]=cb.checked;write("checks-"+day(),st);renderIntoProgress(root,st)});
+          cb.addEventListener("change",()=>{const st=read("checks-"+day());st[id]=cb.checked;write("checks-"+day(),st);renderIntoProgress(root,st);root.querySelector(".companion-history")?.replaceWith(buildHistory(t))});
           const span=document.createElement("span");span.textContent=label;li.append(cb,span);list.append(li);
         });panel.append(list);
       }
@@ -86,6 +87,33 @@
       panel.scrollIntoView({behavior:"smooth",block:"start"});
     });
     return root;
+  }
+  function buildHistory(t){
+    const box=document.createElement("section");box.className="companion-history";
+    const title=document.createElement("h3");title.textContent=t.historyTitle||"Last 7 days";box.append(title);
+    const days=document.createElement("div");days.className="companion-history-days";
+    const total=sections.reduce((n,s)=>n+s[4].length,0);
+    for(let offset=6;offset>=0;offset--){
+      const date=new Date();date.setDate(date.getDate()-offset);
+      const key=date.getFullYear()+"-"+(date.getMonth()+1)+"-"+date.getDate();
+      const state=read("checks-"+key),done=Object.values(state).filter(Boolean).length;
+      const item=document.createElement("div");item.className="companion-history-day";
+      const label=document.createElement("span");label.textContent=date.toLocaleDateString(undefined,{weekday:"short"});
+      const count=document.createElement("strong");count.textContent=done+"/"+total;
+      const track=document.createElement("div");track.className="companion-history-track";
+      const fill=document.createElement("i");fill.style.width=Math.min(100,Math.round(done/total*100))+"%";track.append(fill);
+      item.append(label,count,track);days.append(item);
+    }
+    box.append(days);
+    let active=0;
+    for(let offset=0;offset<30;offset++){
+      const date=new Date();date.setDate(date.getDate()-offset);
+      const key=date.getFullYear()+"-"+(date.getMonth()+1)+"-"+date.getDate();
+      if(Object.values(read("checks-"+key)).some(Boolean))active++;
+    }
+    const summary=document.createElement("p");summary.className="companion-history-summary";
+    summary.textContent=active+" "+(t.activeDays||"active days in the last 30 days");box.append(summary);
+    return box;
   }
   function renderIntoProgress(root,state){
     const p=root.querySelector(".companion-progress");if(!p)return;

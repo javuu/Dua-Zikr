@@ -21,3 +21,15 @@
 .companion-lesson .companion-evidence{font-size:.84rem;font-weight:650;color:var(--accent,#237b57);border-top:1px solid var(--line,#dce7df);padding-top:9px}
 .companion-source-note{padding:12px 14px;border-radius:12px;background:var(--soft,#f3f7f4);font-size:.88rem;line-height:1.55;color:var(--muted,#53665c)}
 @media(max-width:520px){.companion-lesson{padding:0 12px}.companion-lesson summary{padding:13px 0}.companion-lesson p{font-size:.94rem}}
+
+/* Daily worship history */
+.companion-history{margin:12px 0 18px;padding:14px;border:1px solid #d8e8dd;border-radius:16px;background:#fff}
+.companion-history h3{margin:0 0 12px;font-size:1rem;color:var(--ink,#18352b)}
+.companion-history-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.companion-history-day{min-width:0;display:grid;gap:6px;text-align:center;padding:8px 3px;border-radius:10px;background:#f6faf7}
+.companion-history-day span{font-size:.72rem;color:#627268}
+.companion-history-day strong{font-size:.8rem;color:#08704f}
+.companion-history-track{height:5px;border-radius:8px;background:#e1eae3;overflow:hidden}
+.companion-history-track i{display:block;height:100%;background:#16845d;border-radius:8px}
+.companion-history-summary{margin:12px 0 0;font-size:.82rem;color:#52665c}
+@media(max-width:360px){.companion-history-days{gap:3px}.companion-history-day{padding:7px 1px}}
