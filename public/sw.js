@@ -1,4 +1,4 @@
-const CACHE_NAME = "dua-zikr-v36";
+const CACHE_NAME = "dua-zikr-v37";
 const APP_SHELL = [
   "./",
   "./index.html",
