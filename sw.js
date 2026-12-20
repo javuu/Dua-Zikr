@@ -1,11 +1,14 @@
-const CACHE_NAME = "dua-zikr-v35";
+const CACHE_NAME = "dua-zikr-v36";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./companion.js",
-  "./companion.css"
+  "./companion.css",
+  "./quran.js",
+  "./hadith.js",
+  "./quran.css"
 ];
 
 self.addEventListener("install", (event) => {
@@ -29,6 +32,22 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin && (url.hostname === "quranenc.com" || url.hostname === "hadeethenc.com")) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(request);
+        try {
+          const response = await fetch(request);
+          if (response && response.ok) cache.put(request, response.clone());
+          return response;
+        } catch (error) {
+          if (cached) return cached;
+          throw error;
+        }
+      })
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
