@@ -1,0 +1,58 @@
+name: Deploy Dua & Zikr to Cloudflare
+# Keep Cloudflare deployment triggered alongside Pages workflow fixes.
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "index.html"
+      - "public/**"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "icons/**"
+      - "wrangler.jsonc"
+      - "src/**"
+      - ".github/workflows/cloudflare-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-production-retry-20261216
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JavaScript and mirrored assets
+        run: |
+          node --check companion.js
+          node --check seerah.js
+          node --check quran.js
+          node --check hadith.js
+          node --check sw.js
+          cmp index.html public/index.html
+          cmp companion.js public/companion.js
+          cmp companion.css public/companion.css
+          cmp seerah.js public/seerah.js
+          cmp quran.js public/quran.js
+          cmp quran.css public/quran.css
+          cmp hadith.js public/hadith.js
+          cmp sw.js public/sw.js
+
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        with:
+          wranglerVersion: "4.173.1"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

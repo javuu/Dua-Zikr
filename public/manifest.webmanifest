@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Dua & Zikr",
+  "short_name": "Dua & Zikr",
+  "description": "Duas and daily remembrance.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#073c2e",
+  "theme_color": "#08704f",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
