@@ -27,9 +27,9 @@
   const grid=el('div','bukhari-grid'),reader=el('div','');
   const note=el('p','bukhari-note','Source: Fawaz Ahmed Hadith API dataset (Unlicense). Available editions: Arabic, English, Urdu, Tamil, Bengali, French, Indonesian, Russian and Turkish. Hindi, Telugu, Kannada and Malayalam are machine-assisted translations. Please verify religious wording with a qualified scholar. Translation text is displayed alongside the original Arabic. Online access is required the first time each book is opened; successfully loaded data is cached by your browser.');
   section.append(language,lookup,status,grid,reader,note);root.append(section);host.append(root);
-  let meta=null;
+  let meta=null,currentSectionId=null;
   function showBooks(){
-   reader.replaceChildren();grid.hidden=false;grid.replaceChildren();
+   currentSectionId=null;reader.replaceChildren();grid.hidden=false;grid.replaceChildren();
    Object.entries(meta.sections).filter(([id])=>id!=='0').forEach(([id,name])=>{
     const detail=meta.section_details[id]||{},count=detail.hadithnumber_last-detail.hadithnumber_first+1;
     const b=el('button','bukhari-book');b.type='button';b.append(el('span','bukhari-number','Book '+id),el('strong','',name),el('small','',count+' narrations'));b.addEventListener('click',()=>openBook(id));grid.append(b);
@@ -37,34 +37,21 @@
    status.textContent='Choose a book, or enter a Hadith number above.';
   }
   async function openBook(id,focusNumber){
-   grid.hidden=true;reader.replaceChildren();
+   currentSectionId=id;grid.hidden=true;reader.replaceChildren();
    const back=el('button','bukhari-back','← All 97 books');back.type='button';back.addEventListener('click',showBooks);
    reader.append(back,el('h3','',meta.sections[id]||('Book '+id)));
    const loading=el('p','bukhari-status','Loading Arabic narrations…');reader.append(loading);
    try{
     const sectionUrl=encodeURIComponent(id)+'.json';
-    const [data,eng,urd,tam,ben,fra,ind,rus,tur]=await Promise.all([
+    const selectedLang=languageSelect.value;
+    const selectedIsMachine=['te','hi','kn','ml'].includes(selectedLang);
+    const [data,selectedEdition]=await Promise.all([
      json(API+'/editions/ara-bukhari/sections/'+sectionUrl),
-     json(API+'/editions/eng-bukhari/sections/'+sectionUrl),
-     json(API+'/editions/urd-bukhari/sections/'+sectionUrl),
-     json(API+'/editions/tam-bukhari/sections/'+sectionUrl),
-     json(API+'/editions/ben-bukhari/sections/'+sectionUrl),
-     json(API+'/editions/fra-bukhari/sections/'+sectionUrl),
-     json(API+'/editions/ind-bukhari/sections/'+sectionUrl),
-     json(API+'/editions/rus-bukhari/sections/'+sectionUrl),
-     json(API+'/editions/tur-bukhari/sections/'+sectionUrl)
+     selectedIsMachine?Promise.resolve(null):json(API+'/editions/'+selectedLang+'-bukhari/sections/'+sectionUrl)
     ]);
     const hadiths=Array.isArray(data.hadiths)?data.hadiths:[];
-    const editionMaps={
-     eng:new Map((eng.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
-     urd:new Map((urd.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
-     tam:new Map((tam.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
-     ben:new Map((ben.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
-     fra:new Map((fra.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
-     ind:new Map((ind.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
-     rus:new Map((rus.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
-     tur:new Map((tur.hadiths||[]).map(h=>[h.hadithnumber,h.text]))
-    };
+    const editionMaps={};
+    if(selectedEdition)editionMaps[selectedLang]=new Map((selectedEdition.hadiths||[]).map(h=>[h.hadithnumber,h.text]));
     window.__bukhariEditionMaps=editionMaps;
     window.__bukhariCurrentHadiths=hadiths;
     if(!hadiths.length)throw new Error('No narrations were returned for this book.');
@@ -84,55 +71,115 @@
     if(focusNumber){const target=document.getElementById('bukhari-hadith-'+focusNumber);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});}
    }catch(e){loading.textContent=e.message+' Please check your internet connection and try again.';}
   }
-  let translationRequest=0;
+  let translationRequest=0,translationObserver=null,translationQueue=[],translationQueueRunning=false;
+  const translationStoreKey='dz-bukhari-translations-v2';
+  let savedTranslations={};
+  try{savedTranslations=JSON.parse(localStorage.getItem(translationStoreKey)||'{}')||{};}catch(e){savedTranslations={};}
+  function saveHadithTranslation(key,value){
+   savedTranslations[key]=value;
+   const keys=Object.keys(savedTranslations);
+   if(keys.length>500)keys.slice(0,keys.length-500).forEach(k=>delete savedTranslations[k]);
+   try{localStorage.setItem(translationStoreKey,JSON.stringify(savedTranslations));}catch(e){
+    savedTranslations={};try{localStorage.setItem(translationStoreKey,JSON.stringify({[key]:value}));savedTranslations[key]=value;}catch(_){}
+   }
+  }
+  function splitHadithText(value){
+   const words=String(value||'').trim().split(/\s+/).filter(Boolean),parts=[];
+   let part='';
+   for(const word of words){
+    if(part&&part.length+word.length+1>400){parts.push(part);part=word;}
+    else part=part?part+' '+word:word;
+   }
+   if(part)parts.push(part);
+   return parts.length?parts:[''];
+  }
+  async function translateOneHadith(node,lang,requestId){
+   const number=node.dataset.hadithnumber,key=lang+':'+number;
+   if(savedTranslations[key]){
+    if(requestId===translationRequest&&lang===languageSelect.value)node.textContent=savedTranslations[key];
+    return;
+   }
+   const item=(window.__bukhariCurrentHadiths||[]).find(x=>String(x.hadithnumber)===number);
+   if(!item||!item.text){node.textContent='Original narration unavailable.';return;}
+   const chunks=splitHadithText(item.text),translations=[];
+   for(let i=0;i<chunks.length;i+=8){
+    if(requestId!==translationRequest||lang!==languageSelect.value)return;
+    const batch=chunks.slice(i,i+8);
+    const response=await fetch('https://dua-zikr.nexora-javeed-081121.workers.dev/api/translate',{
+     method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({target:lang,texts:batch})
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||('Translation service returned HTTP '+response.status));
+    if(!Array.isArray(result.translations)||result.translations.length!==batch.length)throw new Error('Translation service returned an incomplete response.');
+    translations.push(...result.translations);
+   }
+   if(requestId!==translationRequest||lang!==languageSelect.value||!node.isConnected)return;
+   const translated=translations.filter(Boolean).join(' ').trim();
+   if(!translated)throw new Error('Translation unavailable for this narration.');
+   saveHadithTranslation(key,translated);
+   node.textContent=translated;
+  }
+  async function drainTranslationQueue(lang,requestId){
+   if(translationQueueRunning)return;
+   translationQueueRunning=true;
+   try{
+    while(translationQueue.length&&requestId===translationRequest&&lang===languageSelect.value){
+     const batch=translationQueue.splice(0,4);
+     await Promise.all(batch.map(async node=>{
+      try{await translateOneHadith(node,lang,requestId);}
+      catch(error){if(requestId===translationRequest&&lang===languageSelect.value&&node.isConnected)node.textContent='Translation failed: '+(error&&error.message?error.message:'Please try again.');}
+     }));
+    }
+   }finally{
+    translationQueueRunning=false;
+    if(translationQueue.length&&['te','hi','kn','ml'].includes(languageSelect.value))drainTranslationQueue(languageSelect.value,translationRequest);
+   }
+  }
   async function showSelectedTranslation(){
-   const lang=languageSelect.value, map=window.__bukhariEditionMaps&&window.__bukhariEditionMaps[lang];
-   const nodes=[...reader.querySelectorAll('.bukhari-translation')];
+   const lang=languageSelect.value,nodes=[...reader.querySelectorAll('.bukhari-translation')];
+   const requestId=++translationRequest;
+   if(translationObserver){translationObserver.disconnect();translationObserver=null;}
+   translationQueue=[];
+   nodes.forEach(node=>{node.dataset.translateQueued='';});
+   let map=window.__bukhariEditionMaps&&window.__bukhariEditionMaps[lang];
+   if(!map&&!['te','hi','kn','ml'].includes(lang)&&currentSectionId){
+    nodes.forEach(node=>{node.textContent='Loading translation…';});
+    try{
+     const edition=await json(API+'/editions/'+lang+'-bukhari/sections/'+encodeURIComponent(currentSectionId)+'.json');
+     if(requestId!==translationRequest||lang!==languageSelect.value)return;
+     map=new Map((edition.hadiths||[]).map(h=>[h.hadithnumber,h.text]));
+     window.__bukhariEditionMaps[lang]=map;
+    }catch(error){
+     if(requestId===translationRequest)nodes.forEach(node=>{node.textContent='Could not load this translation. Please try again.';});
+     return;
+    }
+   }
    if(map){
     nodes.forEach(node=>{const number=Number(node.dataset.hadithnumber);node.textContent=map.get(number)||'Translation not available for this narration.';node.dir=['urd','ben'].includes(lang)?'rtl':'ltr';});
     return;
    }
    if(!['te','hi','kn','ml'].includes(lang))return;
-   const requestId=++translationRequest;
-   nodes.forEach(node=>{node.textContent='Translating…';node.dir='ltr';});
-   const endpoint='https://dua-zikr.nexora-javeed-081121.workers.dev/api/translate';
-   const sourceFor=node=>{
-    const item=(window.__bukhariCurrentHadiths||[]).find(x=>String(x.hadithnumber)===node.dataset.hadithnumber);
-    return item&&item.text?item.text:'';
+   nodes.forEach(node=>{
+    node.dir='ltr';
+    const key=lang+':'+node.dataset.hadithnumber;
+    node.textContent=savedTranslations[key]||'Scroll to translate…';
+   });
+   const enqueue=node=>{
+    if(node.dataset.translateQueued==='yes'||savedTranslations[lang+':'+node.dataset.hadithnumber])return;
+    node.dataset.translateQueued='yes';
+    node.textContent='Translating…';
+    translationQueue.push(node);
+    drainTranslationQueue(lang,requestId);
    };
-   const splitText=value=>{
-    const words=String(value||'').trim().split(/\s+/).filter(Boolean),parts=[];
-    let part='';
-    for(const word of words){
-     if(part&&part.length+word.length+1>400){parts.push(part);part=word;}
-     else part=part?part+' '+word:word;
-    }
-    if(part)parts.push(part);
-    return parts.length?parts:[''];
-   };
-   const jobs=[];
-   nodes.forEach(node=>jobs.push({node,parts:splitText(sourceFor(node)),translated:[]}));
-   const chunks=[];
-   jobs.forEach(job=>job.parts.forEach((part,index)=>chunks.push({job,index,text:part})));
-   try{
-    for(let i=0;i<chunks.length;i+=8){
-     if(requestId!==translationRequest||lang!==languageSelect.value)return;
-     const batch=chunks.slice(i,i+8);
-     const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:lang,texts:batch.map(x=>x.text)})});
-     const result=await response.json().catch(()=>({}));
-     if(!response.ok)throw new Error(result.error||('Translation service returned HTTP '+response.status));
-     if(requestId!==translationRequest||lang!==languageSelect.value)return;
-     if(!Array.isArray(result.translations)||result.translations.length!==batch.length)throw new Error('Translation service returned an incomplete response.');
-     batch.forEach((item,j)=>{item.job.translated[item.index]=result.translations[j]||'';});
-    }
-    if(requestId!==translationRequest||lang!==languageSelect.value)return;
-    jobs.forEach(job=>{
-     const translated=job.translated.filter(Boolean).join(' ');
-     job.node.textContent=translated||'Translation unavailable for this narration.';
-    });
-   }catch(error){
-    if(requestId!==translationRequest)return;
-    nodes.forEach(node=>{node.textContent='Translation failed: '+(error&&error.message?error.message:'Please check your connection and try again.');});
+   if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+     entries.forEach(entry=>{if(entry.isIntersecting){observer.unobserve(entry.target);enqueue(entry.target);}});
+    },{root:null,rootMargin:'650px 0px',threshold:0});
+    translationObserver=observer;
+    nodes.forEach(node=>{if(!savedTranslations[lang+':'+node.dataset.hadithnumber])observer.observe(node);});
+   }else{
+    nodes.slice(0,8).forEach(enqueue);
    }
   }
   languageSelect.addEventListener('change',showSelectedTranslation);
