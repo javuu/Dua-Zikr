@@ -1,33 +1,72 @@
-/* Sahih al-Bukhari index and Hadith lookup. Hamariweb is the sole external Hadith source. */
+/* Sahih al-Bukhari — Arabic text from the public-domain Fawaz Ahmed Hadith API dataset.
+   Full narration text is rendered inside this app. English/Urdu translations are not bundled
+   here because their redistribution rights are not established by the dataset license. */
 (function(){
- const BASE='https://hamariweb.com/islam/hadith/';
- const TOTAL=7558;
- const BUKHARI=[
-["THE BOOK OF REVELATION",7],["THE BOOK OF BELIEF (FAITH)",51],["THE BOOK OF KNOWLEDGE",76],["THE BOOK OF WUDU (ABLUTION)",113],["THE BOOK OF GHUSL",46],["THE BOOK OF MENSES",40],["THE BOOK OF TAYAMMUM",15],["THE BOOK OF AS-SALAT (THE PRAYER)",172],["THE BOOK OF THE TIMES OF AS-SALAT",82],["THE BOOK OF ADHAN",132],["THE BOOK OF ADHAN (SUFA-TUS-SALAT)",141],["THE BOOK OF AL-JUMUAH (FRIDAY)",66],["THE BOOK OF SALAT-UL-KHAUF",6],["THE BOOK OF THE TWO EID",42],["THE BOOK OF WITR",15],["THE BOOK OF AL-ISTISQA",35],["THE BOOK OF THE ECLIPSES",27],["THE BOOK OF PROSTRATION DURING QURAN RECITATION",13],["THE BOOK OF SHORTENED PRAYERS",40],["THE BOOK OF TAHAJJUD",68],["THE VIRTUES OF PRAYER IN MAKKAH AND MADINAH",10],["ACTIONS IN PRAYER",26],["THE BOOK OF AS-SAHW (FORGETTING)",13],["THE BOOK OF FUNERALS",158],["THE BOOK OF ZAKAT",118],["THE BOOK OF HAJJ",260],["THE BOOK OF AL-UMRA",33],["THE BOOK OF AL-MUHSAR",15],["PENALTY FOR HUNTING",46],["VIRTUES OF MADINAH",24],["THE BOOK OF FASTING",117],["THE BOOK OF TARAWIH",6],["VIRTUES OF LAYLAT AL-QADR",11],["THE BOOK OF ITIKAF",22],["THE BOOK OF SALES",192],["THE BOOK OF AS-SALAM",18],["THE BOOK OF PRE-EMPTION",3],["THE BOOK OF HIRING",27],["THE BOOK OF AL-HAWALAT",3],["THE BOOK OF AL-KAFALA",9],["THE BOOK OF REPRESENTATION",21],["CULTIVATION AND AGRICULTURE",31],["THE BOOK OF WATERING",34],["LOANS, PROPERTY AND BANKRUPTCY",25],["THE BOOK OF QUARRELS",16],["THE BOOK OF AL-LUQATA",14],["THE BOOK OF AL-MAZALIM",43],["THE BOOK OF PARTNERSHIP",25],["MORTGAGING",9],["MANUMISSION",43],["THE BOOK OF AL-MUKATAB",6],["GIFTS",71],["THE BOOK OF WITNESSES",53],["THE BOOK OF PEACEMAKING",21],["THE BOOK OF CONDITIONS",27],["WILLS AND TESTAMENTS",44],["JIHAD",309],["OBLIGATIONS OF KHUMUS",65],["JIZYA AND STOPPAGE OF WAR",34],["BEGINNING OF CREATION",136],["STORIES OF THE PROPHETS",163],["THE BOOK OF VIRTUES",160],["VIRTUES OF THE COMPANIONS",127],["THE MERITS OF AL-ANSAR",173],["THE BOOK OF AL-MAGHAZI",525],["THE BOOK OF COMMENTARY",504],["VIRTUES OF THE QURAN",85],["THE BOOK OF WEDLOCK",188],["THE BOOK OF DIVORCE",100],["THE BOOK OF PROVISION",22],["THE BOOK OF FOODS",94],["THE BOOK OF AL-AQIQA",8],["SLAUGHTERING AND HUNTING",70],["THE BOOK OF AL-ADAHI",30],["THE BOOK OF DRINKS",65],["THE BOOK OF PATIENTS",38],["THE BOOK OF MEDICINE",105],["THE BOOK OF DRESS",187],["THE BOOK OF GOOD MANNERS",257],["THE BOOK OF ASKING PERMISSION",77],["THE BOOK OF INVOCATIONS",108],["SOFTENING OF THE HEARTS",182],["DIVINE PREORDAINMENT",27],["OATHS AND VOWS",87],["EXPIATION OF UNFULFILLED OATHS",15],["LAWS OF INHERITANCE",49],["THE BOOK OF AL-HUDUD",30],["THE BOOK OF AL-MAHARBEEN",59],["BLOOD MONEY",57],["APOSTATES AND REPENTANCE",22],["THE BOOK OF AL-IKRAH (COERCION)",13],["THE BOOK OF TRICKS",29],["INTERPRETATION OF DREAMS",66],["THE BOOK OF AL-FITAN",89],["THE BOOK OF JUDGEMENTS",89],["THE BOOK OF WISHES",20],["INFORMATION GIVEN BY ONE PERSON",22],["HOLDING FAST TO THE QURAN AND SUNNA",103],["THE BOOK OF TAUHID",193]
-];
+ const API='https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1';
+ const INFO=API+'/info.min.json';
+ const cache=new Map();
  const style=document.createElement('style');
- style.textContent=".bukhari-index{margin:16px 0 22px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.bukhari-index h3{margin:0 0 7px;color:var(--accent)}.bukhari-index p{line-height:1.6}.bukhari-index input{width:100%;box-sizing:border-box;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}.bukhari-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:560px;overflow:auto}.bukhari-book{display:flex;flex-direction:column;gap:5px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);text-decoration:none;min-width:0}.bukhari-book strong{font-size:.86rem;line-height:1.35}.bukhari-book small{color:var(--muted);line-height:1.35}.bukhari-number{font-size:.72rem;color:var(--accent);font-weight:700}.bukhari-lookup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.bukhari-lookup input{flex:1 1 190px;min-width:0;margin:0}.bukhari-lookup button{padding:11px 16px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:700}@media(max-width:560px){.bukhari-grid{grid-template-columns:1fr}}";
+ style.textContent=".bukhari-index{margin:16px 0 22px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.bukhari-index h3{margin:0 0 7px;color:var(--accent)}.bukhari-index p{line-height:1.6}.bukhari-index input{width:100%;box-sizing:border-box;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}.bukhari-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:560px;overflow:auto}.bukhari-book{display:flex;flex-direction:column;gap:5px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);text-decoration:none;min-width:0;text-align:left}.bukhari-book strong{font-size:.86rem;line-height:1.35}.bukhari-book small{color:var(--muted);line-height:1.35}.bukhari-number{font-size:.72rem;color:var(--accent);font-weight:700}.bukhari-lookup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.bukhari-lookup input{flex:1 1 190px;min-width:0;margin:0}.bukhari-lookup button,.bukhari-back{padding:11px 16px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:700}.bukhari-hadith{padding:14px 0;border-top:1px solid var(--line)}.bukhari-hadith .arabic{font-family:serif;font-size:1.35rem;line-height:2.1;text-align:right;direction:rtl;white-space:normal}.bukhari-hadith .ref{font-size:.78rem;color:var(--accent);font-weight:700;margin-bottom:8px}.bukhari-status{color:var(--muted);padding:12px 0}.bukhari-note{font-size:.78rem;color:var(--muted);line-height:1.6}@media(max-width:560px){.bukhari-grid{grid-template-columns:1fr}}";
  document.head.append(style);
- const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+ const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+ async function json(url){if(cache.has(url))return cache.get(url);const p=fetch(url).then(r=>{if(!r.ok)throw new Error('Hadith data could not be loaded ('+r.status+').');return r.json()});cache.set(url,p);try{return await p}catch(e){cache.delete(url);throw e}}
  function render(host){
   host.replaceChildren();
   const root=el('section','hadith-shell'),hero=el('div','hadith-hero');
-  hero.append(el('h2','','Hadith Library'),el('p','','Read Sahih al-Bukhari by book or find a narration by its Hadith number.'));
+  hero.append(el('h2','','Hadith Library'),el('p','','Read Sahih al-Bukhari in Arabic, book by book, or find a narration by its Hadith number.'));
   root.append(hero);
   const section=el('section','bukhari-index');
-  section.append(el('h3','','Sahih al-Bukhari — Complete Book Index'));
-  section.append(el('p','hadith-source','Compiled by Imam Muhammad al-Bukhari · 99 books · 7,558 Hadiths · Arabic, English and Urdu.'));
+  section.append(el('h3','','Sahih al-Bukhari — 97 Books'));
+  section.append(el('p','hadith-source','7,563 numbered narrations · Original Arabic text · Read directly inside this app.'));
   const lookup=el('form','bukhari-lookup'),input=el('input','');
-  input.type='number';input.min='1';input.max=String(TOTAL);input.step='1';input.placeholder='Enter Hadith number (1–7,558)';input.setAttribute('aria-label','Sahih al-Bukhari Hadith number');
+  input.type='number';input.min='1';input.max='7563';input.step='1';input.placeholder='Enter Hadith number (1–7,563)';input.setAttribute('aria-label','Sahih al-Bukhari Hadith number');
   const find=el('button','','Find Hadith');find.type='submit';lookup.append(input,find);
-  lookup.addEventListener('submit',e=>{e.preventDefault();const n=Number(input.value);if(!Number.isInteger(n)||n<1||n>TOTAL){input.setCustomValidity('Enter a Hadith number from 1 to 7,558.');input.reportValidity();return}input.setCustomValidity('');window.open(BASE+'sahih-bukhari-'+n+'/','_blank','noopener,noreferrer')});
-  section.append(lookup,el('small','hadith-source','The number search opens the matching individual Sahih al-Bukhari narration on Hamariweb, including the available Arabic, English and Urdu text.'));
-  const search=el('input','');search.type='search';search.placeholder='Search all 99 books by name or book number';
-  const grid=el('div','bukhari-grid');
-  function draw(){grid.replaceChildren();const q=search.value.trim().toLocaleLowerCase();BUKHARI.forEach(([name,count],i)=>{const num=String(i+1);if(q&&!name.toLocaleLowerCase().includes(q)&&!num.includes(q))return;const a=el('a','bukhari-book');a.href=BASE+'sahih-bukhari-chapter-'+num+'/';a.target='_blank';a.rel='noopener noreferrer';a.append(el('span','bukhari-number','Book '+num),el('strong','',name),el('small','',count+' Hadiths · Arabic / English / Urdu'));grid.append(a)});if(!grid.children.length)grid.append(el('p','hadith-muted','No matching book found.'))}
-  search.addEventListener('input',draw);draw();section.append(search,grid);
-  section.append(el('small','hadith-source','Hadith source: Hamariweb only. Full narration text and translations open on Hamariweb; this app links to the source rather than reproducing its translated text.'));
-  root.append(section);host.append(root);
+  const status=el('div','bukhari-status','Loading the verified book index…');
+  const grid=el('div','bukhari-grid'),reader=el('div','');
+  const note=el('p','bukhari-note','Source: Fawaz Ahmed Hadith API dataset (Unlicense). Arabic text is presented without alteration. English and Urdu translations are not included because their redistribution rights are not established here. Online access is required to load a book; previously opened data may remain cached by your browser.');
+  section.append(lookup,status,grid,reader,note);root.append(section);host.append(root);
+  let meta=null;
+  function showBooks(){
+   reader.replaceChildren();grid.hidden=false;grid.replaceChildren();
+   Object.entries(meta.sections).filter(([id])=>id!=='0').forEach(([id,name])=>{
+    const detail=meta.section_details[id]||{},count=detail.hadithnumber_last-detail.hadithnumber_first+1;
+    const b=el('button','bukhari-book');b.type='button';b.append(el('span','bukhari-number','Book '+id),el('strong','',name),el('small','',count+' narrations'));b.addEventListener('click',()=>openBook(id));grid.append(b);
+   });
+   status.textContent='Choose a book, or enter a Hadith number above.';
+  }
+  async function openBook(id,focusNumber){
+   grid.hidden=true;reader.replaceChildren();
+   const back=el('button','bukhari-back','← All 97 books');back.type='button';back.addEventListener('click',showBooks);
+   reader.append(back,el('h3','',meta.sections[id]||('Book '+id)));
+   const loading=el('p','bukhari-status','Loading Arabic narrations…');reader.append(loading);
+   try{
+    const data=await json(API+'/editions/ara-bukhari/sections/'+encodeURIComponent(id)+'.json');
+    const hadiths=Array.isArray(data.hadiths)?data.hadiths:[];
+    if(!hadiths.length)throw new Error('No narrations were returned for this book.');
+    loading.remove();
+    hadiths.forEach(h=>{
+     const card=el('article','bukhari-hadith');
+     card.id='bukhari-hadith-'+h.hadithnumber;
+     card.append(el('div','ref','Sahih al-Bukhari · Book '+id+' · Hadith '+h.hadithnumber));
+     card.append(el('div','arabic',h.text||'Arabic text unavailable'));
+     reader.append(card);
+    });
+    if(focusNumber){const target=document.getElementById('bukhari-hadith-'+focusNumber);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});}
+   }catch(e){loading.textContent=e.message+' Please check your internet connection and try again.';}
+  }
+  lookup.addEventListener('submit',async e=>{
+   e.preventDefault();const n=Number(input.value);
+   if(!Number.isInteger(n)||n<1||n>7563){input.setCustomValidity('Enter a Hadith number from 1 to 7,563.');input.reportValidity();return}
+   input.setCustomValidity('');
+   if(!meta){status.textContent='The book index is still loading.';return}
+   const entry=Object.entries(meta.section_details).find(([id,d])=>id!=='0'&&n>=d.hadithnumber_first&&n<=d.hadithnumber_last);
+   if(entry)await openBook(entry[0],n);else status.textContent='That number is not mapped to a book in this edition.';
+  });
+  json(INFO).then(all=>{
+   const b=all&&all.bukhari&&all.bukhari.metadata;
+   if(!b||!b.sections||!b.section_details)throw new Error('The Bukhari index is incomplete.');
+   meta=b;showBooks();
+  }).catch(e=>{status.textContent=e.message+' Reload the app to try again.'});
  }
  window.renderHadithLibrary=()=>{const host=el('div');render(host);return [host]};
 })();
