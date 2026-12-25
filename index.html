@@ -732,6 +732,9 @@ function drawControls() {
     const has = prefs.langs.includes(k);
     if (has && prefs.langs.length === 1) return;
     prefs.langs = Object.keys(LANG).filter((x) => x === k ? !has : prefs.langs.includes(x));
+    // The most recently chosen language controls app-wide interface translation.
+    if (!has) prefs.activeLang = k;
+    else if (prefs.activeLang === k) prefs.activeLang = prefs.langs[prefs.langs.length - 1] || 'en';
     save('dz-prefs', prefs); render();
   })));
   $('#scripts').replaceChildren(el('span', {}, 'Letters'), ...Object.entries(SCRIPT).map(([k, v]) => chip(v, prefs.script === k, () => { prefs.script = k; save('dz-prefs', prefs); render(); })));
@@ -780,27 +783,32 @@ let translationCache = load('dz-translation-cache-v1', {});
 let translationQueue = [];
 let translationRunning = false;
 function activeUiLanguage() {
-  return prefs.langs.find((l) => TRANSLATE_LANGS.includes(l)) || '';
+  const selected = prefs.activeLang && prefs.langs.includes(prefs.activeLang) ? prefs.activeLang : prefs.langs[prefs.langs.length - 1];
+  return TRANSLATE_LANGS.includes(selected) ? selected : '';
+}
+function translationTarget(node) {
+  const langBox = node.parentElement && node.parentElement.closest('.lang');
+  return langBox ? (langBox.getAttribute('lang') || activeUiLanguage()) : activeUiLanguage();
 }
 function translateVisibleText() {
-  const uiLang = activeUiLanguage();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) {
     const node = walker.currentNode;
     const parent = node.parentElement;
     if (!parent || parent.closest('script,style,.ar,.ro,.te-pron,.ref,.r,input,textarea,select,code')) continue;
-    const langBox = parent.closest('.lang');
-    const target = langBox ? (langBox.getAttribute('lang') || uiLang) : uiLang;
-    const original = node.__dzOriginal || (node.nodeValue || '').trim();
+    const original = node.__dzOriginal !== undefined ? node.__dzOriginal : node.nodeValue;
+    if (!original || !original.trim()) continue;
+    const target = translationTarget(node);
     if (node.__dzTranslated && node.__dzTarget !== target) {
-      node.nodeValue = original; node.__dzTranslated = false;
+      node.nodeValue = original;
+      node.__dzTranslated = false;
     }
-    if (!target && node.__dzTranslated) { node.nodeValue = original; node.__dzTranslated = false; }
-    if (!original || (!langBox && !/[A-Za-z]/.test(original)) || !TRANSLATE_LANGS.includes(target) || node.__dzQueued || (node.__dzTranslated && node.__dzTarget === target)) continue;
+    if (!TRANSLATE_LANGS.includes(target) || (node.__dzTranslated && node.__dzTarget === target)) continue;
+    if (node.__dzQueuedTarget === target) continue;
     node.__dzOriginal = original;
-    node.__dzQueued = true;
-    nodes.push({node, source: original, target});
+    node.__dzQueuedTarget = target;
+    nodes.push({node,source:original.trim(),target});
   }
   translationQueue.push(...nodes);
   runTranslationQueue();
@@ -829,16 +837,32 @@ async function runTranslationQueue() {
         });
         save('dz-translation-cache-v1', translationCache);
       } catch (error) {
-        batch.forEach(x => { x.node.__dzQueued = false; });
+        batch.forEach(x => { if(x.node.__dzQueuedTarget===x.target)x.node.__dzQueuedTarget=''; });
       }
     }
     batch.forEach(({node,source,target}) => {
+      if (!node.isConnected) return;
+      const currentTarget = translationTarget(node);
+      if (currentTarget !== target) {
+        node.nodeValue = node.__dzOriginal;
+        node.__dzTranslated = false;
+        node.__dzQueuedTarget = '';
+        return;
+      }
       const value = translationCache[target + '|' + source];
-      if (value && node.isConnected) { node.nodeValue = value; node.__dzTranslated = true; node.__dzTarget = target; }
-      else node.__dzQueued = false;
+      if (value) {
+        node.nodeValue = value;
+        node.__dzTranslated = true;
+        node.__dzTarget = target;
+        node.__dzQueuedTarget = '';
+      } else {
+        node.__dzQueuedTarget = '';
+      }
     });
   }
   translationRunning = false;
+  // Re-scan after asynchronous work so a language change during a request is applied.
+  translateVisibleText();
 }
 const translationObserver = new MutationObserver((records) => {
   if (records.some(r => r.addedNodes.length)) translateVisibleText();
