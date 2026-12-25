@@ -1,4 +1,4 @@
-/* Sahih al-Bukhari — Arabic, English (Muhsin Khan), Urdu and Tamil editions.
+/* Sahih al-Bukhari — Arabic, English, Urdu, Tamil, Bengali, French, Indonesian, Russian and Turkish editions, plus machine-assisted Hindi, Telugu, Kannada and Malayalam.
    Text editions are served by the Unlicense-licensed Fawaz Ahmed Hadith API dataset. */
 (function(){
  const API='https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1';
@@ -18,14 +18,14 @@
   section.append(el('h3','','Sahih al-Bukhari — 97 Books'));
   section.append(el('p','hadith-source','7,563 numbered narrations · Original Arabic text · Read directly inside this app.'));
   const language=el('div','bukhari-language'),languageLabel=el('label','','Translation language'),languageSelect=el('select','');
-  [['eng','English'],['urd','اردو (Urdu)'],['tam','தமிழ் (Tamil)']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;languageSelect.append(o)});
+  [['eng','English'],['urd','اردو (Urdu)'],['tam','தமிழ் (Tamil)'],['ben','বাংলা (Bengali)'],['fra','Français (French)'],['ind','Bahasa Indonesia'],['rus','Русский (Russian)'],['tur','Türkçe (Turkish)'],['hi','हिन्दी (Hindi · machine-assisted)'],['te','తెలుగు (Telugu · machine-assisted)'],['kn','ಕನ್ನಡ (Kannada · machine-assisted)'],['ml','മലയാളം (Malayalam · machine-assisted)']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;languageSelect.append(o)});
   languageSelect.value='eng';languageLabel.append(languageSelect);language.append(languageLabel);
   const lookup=el('form','bukhari-lookup'),input=el('input','');
   input.type='number';input.min='1';input.max='7563';input.step='1';input.placeholder='Enter Hadith number (1–7,563)';input.setAttribute('aria-label','Sahih al-Bukhari Hadith number');
   const find=el('button','','Find Hadith');find.type='submit';lookup.append(input,find);
   const status=el('div','bukhari-status','Loading the verified book index…');
   const grid=el('div','bukhari-grid'),reader=el('div','');
-  const note=el('p','bukhari-note','Source: Fawaz Ahmed Hadith API dataset (Unlicense). Available editions in this collection: Arabic, English (Muhsin Khan), Urdu and Tamil. Translation text is displayed alongside the original Arabic. Online access is required the first time each book is opened; successfully loaded data is cached by your browser.');
+  const note=el('p','bukhari-note','Source: Fawaz Ahmed Hadith API dataset (Unlicense). Available editions: Arabic, English, Urdu, Tamil, Bengali, French, Indonesian, Russian and Turkish. Hindi, Telugu, Kannada and Malayalam are machine-assisted translations. Please verify religious wording with a qualified scholar. Translation text is displayed alongside the original Arabic. Online access is required the first time each book is opened; successfully loaded data is cached by your browser.');
   section.append(language,lookup,status,grid,reader,note);root.append(section);host.append(root);
   let meta=null;
   function showBooks(){
@@ -43,19 +43,30 @@
    const loading=el('p','bukhari-status','Loading Arabic narrations…');reader.append(loading);
    try{
     const sectionUrl=encodeURIComponent(id)+'.json';
-    const [data,eng,urd,tam]=await Promise.all([
+    const [data,eng,urd,tam,ben,fra,ind,rus,tur]=await Promise.all([
      json(API+'/editions/ara-bukhari/sections/'+sectionUrl),
      json(API+'/editions/eng-bukhari/sections/'+sectionUrl),
      json(API+'/editions/urd-bukhari/sections/'+sectionUrl),
-     json(API+'/editions/tam-bukhari/sections/'+sectionUrl)
+     json(API+'/editions/tam-bukhari/sections/'+sectionUrl),
+     json(API+'/editions/ben-bukhari/sections/'+sectionUrl),
+     json(API+'/editions/fra-bukhari/sections/'+sectionUrl),
+     json(API+'/editions/ind-bukhari/sections/'+sectionUrl),
+     json(API+'/editions/rus-bukhari/sections/'+sectionUrl),
+     json(API+'/editions/tur-bukhari/sections/'+sectionUrl)
     ]);
     const hadiths=Array.isArray(data.hadiths)?data.hadiths:[];
     const editionMaps={
      eng:new Map((eng.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
      urd:new Map((urd.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
-     tam:new Map((tam.hadiths||[]).map(h=>[h.hadithnumber,h.text]))
+     tam:new Map((tam.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
+     ben:new Map((ben.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
+     fra:new Map((fra.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
+     ind:new Map((ind.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
+     rus:new Map((rus.hadiths||[]).map(h=>[h.hadithnumber,h.text])),
+     tur:new Map((tur.hadiths||[]).map(h=>[h.hadithnumber,h.text]))
     };
     window.__bukhariEditionMaps=editionMaps;
+    window.__bukhariCurrentHadiths=hadiths;
     if(!hadiths.length)throw new Error('No narrations were returned for this book.');
     loading.remove();
     hadiths.forEach(h=>{
@@ -63,22 +74,47 @@
      card.id='bukhari-hadith-'+h.hadithnumber;
      card.append(el('div','ref','Sahih al-Bukhari · Book '+id+' · Hadith '+h.hadithnumber));
      card.append(el('div','arabic',h.text||'Arabic text unavailable'));
-     const translated=el('div','bukhari-translation',editionMaps[languageSelect.value].get(h.hadithnumber)||'Translation not available for this narration.');
-     translated.dataset.hadithnumber=String(h.hadithnumber);translated.dir=languageSelect.value==='urd'?'rtl':'ltr';
+     const selectedMap=editionMaps[languageSelect.value];
+     const translated=el('div','bukhari-translation',selectedMap?(selectedMap.get(h.hadithnumber)||'Translation not available for this narration.'):'Select a language to load its translation.');
+     translated.dataset.hadithnumber=String(h.hadithnumber);translated.dir=['urd','ben'].includes(languageSelect.value)?'rtl':'ltr';
      card.append(translated);
      reader.append(card);
     });
+    if(['te','hi','kn','ml'].includes(languageSelect.value))await showSelectedTranslation();
     if(focusNumber){const target=document.getElementById('bukhari-hadith-'+focusNumber);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});}
    }catch(e){loading.textContent=e.message+' Please check your internet connection and try again.';}
   }
-  languageSelect.addEventListener('change',()=>{
-   reader.querySelectorAll('.bukhari-translation').forEach(node=>{
-    const number=Number(node.dataset.hadithnumber);
-    const map=window.__bukhariEditionMaps&&window.__bukhariEditionMaps[languageSelect.value];
-    if(map)node.textContent=map.get(number)||'Translation not available for this narration.';
-    node.dir=languageSelect.value==='urd'?'rtl':'ltr';
-   });
-  });
+  let translationRequest=0;
+  async function showSelectedTranslation(){
+   const lang=languageSelect.value, map=window.__bukhariEditionMaps&&window.__bukhariEditionMaps[lang];
+   const nodes=[...reader.querySelectorAll('.bukhari-translation')];
+   if(map){
+    nodes.forEach(node=>{const number=Number(node.dataset.hadithnumber);node.textContent=map.get(number)||'Translation not available for this narration.';node.dir=['urd','ben'].includes(lang)?'rtl':'ltr';});
+    return;
+   }
+   if(!['te','hi','kn','ml'].includes(lang))return;
+   const requestId=++translationRequest;
+   nodes.forEach(node=>{node.textContent='Translating…';node.dir='ltr';});
+   const endpoint='https://dua-zikr.nexora-javeed-081121.workers.dev/api/translate';
+   for(let i=0;i<nodes.length;i+=8){
+    const batch=nodes.slice(i,i+8);
+    const source=batch.map(node=>{
+     const h=(window.__bukhariCurrentHadiths||[]).find(x=>String(x.hadithnumber)===node.dataset.hadithnumber);
+     return h&&h.text?h.text:'';
+    });
+    try{
+     const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:lang,texts:source})});
+     if(!response.ok)throw new Error('Translation service unavailable');
+     const result=await response.json();
+     if(requestId!==translationRequest||lang!==languageSelect.value)return;
+     batch.forEach((node,j)=>{node.textContent=(result.translations&&result.translations[j])||'Translation unavailable for this narration.';});
+    }catch(error){
+     if(requestId!==translationRequest)return;
+     batch.forEach(node=>{node.textContent='Could not translate this narration. Check your internet connection and try again.';});
+    }
+   }
+  }
+  languageSelect.addEventListener('change',showSelectedTranslation);
   lookup.addEventListener('submit',async e=>{
    e.preventDefault();const n=Number(input.value);
    if(!Number.isInteger(n)||n<1||n>7563){input.setCustomValidity('Enter a Hadith number from 1 to 7,563.');input.reportValidity();return}
