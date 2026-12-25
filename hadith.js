@@ -101,10 +101,10 @@
     return item&&item.text?item.text:'';
    };
    const splitText=value=>{
-    const words=String(value||'').trim().split(/\\s+/).filter(Boolean),parts=[];
+    const words=String(value||'').trim().split(/\s+/).filter(Boolean),parts=[];
     let part='';
     for(const word of words){
-     if(part&&part.length+word.length+1>3500){parts.push(part);part=word;}
+     if(part&&part.length+word.length+1>400){parts.push(part);part=word;}
      else part=part?part+' '+word:word;
     }
     if(part)parts.push(part);
