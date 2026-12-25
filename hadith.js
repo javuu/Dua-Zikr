@@ -96,22 +96,43 @@
    const requestId=++translationRequest;
    nodes.forEach(node=>{node.textContent='Translating…';node.dir='ltr';});
    const endpoint='https://dua-zikr.nexora-javeed-081121.workers.dev/api/translate';
-   for(let i=0;i<nodes.length;i+=8){
-    const batch=nodes.slice(i,i+8);
-    const source=batch.map(node=>{
-     const h=(window.__bukhariCurrentHadiths||[]).find(x=>String(x.hadithnumber)===node.dataset.hadithnumber);
-     return h&&h.text?h.text:'';
-    });
-    try{
-     const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:lang,texts:source})});
-     if(!response.ok)throw new Error('Translation service unavailable');
-     const result=await response.json();
-     if(requestId!==translationRequest||lang!==languageSelect.value)return;
-     batch.forEach((node,j)=>{node.textContent=(result.translations&&result.translations[j])||'Translation unavailable for this narration.';});
-    }catch(error){
-     if(requestId!==translationRequest)return;
-     batch.forEach(node=>{node.textContent='Could not translate this narration. Check your internet connection and try again.';});
+   const sourceFor=node=>{
+    const item=(window.__bukhariCurrentHadiths||[]).find(x=>String(x.hadithnumber)===node.dataset.hadithnumber);
+    return item&&item.text?item.text:'';
+   };
+   const splitText=value=>{
+    const words=String(value||'').trim().split(/\\s+/).filter(Boolean),parts=[];
+    let part='';
+    for(const word of words){
+     if(part&&part.length+word.length+1>3500){parts.push(part);part=word;}
+     else part=part?part+' '+word:word;
     }
+    if(part)parts.push(part);
+    return parts.length?parts:[''];
+   };
+   const jobs=[];
+   nodes.forEach(node=>jobs.push({node,parts:splitText(sourceFor(node)),translated:[]}));
+   const chunks=[];
+   jobs.forEach(job=>job.parts.forEach((part,index)=>chunks.push({job,index,text:part})));
+   try{
+    for(let i=0;i<chunks.length;i+=8){
+     if(requestId!==translationRequest||lang!==languageSelect.value)return;
+     const batch=chunks.slice(i,i+8);
+     const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:lang,texts:batch.map(x=>x.text)})});
+     const result=await response.json().catch(()=>({}));
+     if(!response.ok)throw new Error(result.error||('Translation service returned HTTP '+response.status));
+     if(requestId!==translationRequest||lang!==languageSelect.value)return;
+     if(!Array.isArray(result.translations)||result.translations.length!==batch.length)throw new Error('Translation service returned an incomplete response.');
+     batch.forEach((item,j)=>{item.job.translated[item.index]=result.translations[j]||'';});
+    }
+    if(requestId!==translationRequest||lang!==languageSelect.value)return;
+    jobs.forEach(job=>{
+     const translated=job.translated.filter(Boolean).join(' ');
+     job.node.textContent=translated||'Translation unavailable for this narration.';
+    });
+   }catch(error){
+    if(requestId!==translationRequest)return;
+    nodes.forEach(node=>{node.textContent='Translation failed: '+(error&&error.message?error.message:'Please check your connection and try again.');});
    }
   }
   languageSelect.addEventListener('change',showSelectedTranslation);
